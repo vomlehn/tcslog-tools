@@ -77,7 +77,7 @@ endif
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
-TCS_HELPERS_REQUIRED := 0.12.0
+TCS_HELPERS_REQUIRED := 0.13.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
 SBINDIR := $(DESTDIR)$(PREFIX)/sbin
@@ -169,6 +169,17 @@ LINKDIR ?= /usr/local/bin
 .PHONY: docs
 docs:				## Build the HTML manual from docs/*.rst
 	$(MAKE) -C docs
+
+# The top page, made from README.md: what the project's site gives at its
+# top, which GitHub Pages serves from this directory.
+index.html: README.md
+	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--metadata toc-title="Table of Contents" \
+		--metadata pagetitle=tcslog-tools README.md -o index.html
+
+# Every page committed beside its source: the top page, and the documents.
+.PHONY: html
+html: index.html docs		## Build index.html and the HTML documents
 
 # The packaging targets -- install, uninstall, stage, deb, rpm, packages,
 # lint-packages, links and unlinks -- are tcs-helpers' packaging.mk's,
