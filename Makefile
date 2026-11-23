@@ -77,7 +77,7 @@ endif
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
-TCS_HELPERS_REQUIRED := 0.10.0
+TCS_HELPERS_REQUIRED := 0.12.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
 SBINDIR := $(DESTDIR)$(PREFIX)/sbin
@@ -97,6 +97,13 @@ tcs-helpers:			## Check the tcs-helpers checkout
 		exit 1; \
 	fi
 	@"$(TCS_HELPERS)/bin/tcs-helpers" --require $(TCS_HELPERS_REQUIRED)
+
+# Fail where the Rust this would be built with is not the newest stable:
+# see "The newest stable Rust" in tcs-helpers' README. rust-toolchain.toml
+# keeps the build on the stable channel; this notices a newer release.
+.PHONY: rust-current
+rust-current: tcs-helpers	## Fail unless Rust is the newest stable
+	"$(TCS_HELPERS)/bin/rust-current"
 
 # Copy the binaries, built for release, and the documents a reader of
 # the installed tree needs, into place under $(DESTDIR)$(PREFIX): what
@@ -200,6 +207,7 @@ endif
 
 .PHONY: check
 check:				## Run cargo check, clippy, fmt --check, the names
+	@$(MAKE) --no-print-directory rust-current
 	@echo "Running cargo check..."
 	cargo check --all-targets
 	cargo clippy --all-targets -- -D warnings

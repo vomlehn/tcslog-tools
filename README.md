@@ -208,8 +208,11 @@ checkout too, so clone all three side by side, each under its own name:
 the path is `../tcslog/tcslog`, so a `tcslog` checkout named otherwise is
 not found.
 
-Building needs a Rust toolchain, 1.75 or later, with `clippy` and
-`rustfmt` for `make check`; `rst2html` (`python3-docutils`) for the
+Building needs a Rust toolchain with `clippy` and `rustfmt` for `make
+check`: the newest stable, which `rust-toolchain.toml` asks rustup for and
+`make check` holds it to, through tcs-helpers' `rust-current` -- run
+`rustup update stable` where it says a newer one is out. The code itself
+needs 1.75 or later, which CI checks; `rst2html` (`python3-docutils`) for the
 manual's page, which `make docs`, `make install-files` and the packages
 make; Python 3.11 or later and the tcs-helpers checkout for `make check`'s
 name check, and for installing and packaging; and, to package,
