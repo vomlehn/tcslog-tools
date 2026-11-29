@@ -288,6 +288,12 @@ in [the tcslog repository](https://github.com/vomlehn/tcslog).
 - [The tcslog manual](https://vomlehn.github.io/tcslog/docs/manual.html): the
   log format these tools read, the record formats, and the recovery rules
   they report on.
+- [tcslog](https://crates.io/crates/tcslog): the library these tools read
+  segment files with.
+- [TCSpecial](https://vomlehn.github.io/tcspecial/): flight software that
+  relays commands and telemetry between an operations center and a
+  vehicle's devices; tcslog and these tools are among the TCS projects
+  around it.
 
 ## License
 
