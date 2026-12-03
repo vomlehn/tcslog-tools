@@ -281,6 +281,37 @@ The log format these tools read, the record formats, and the recovery rules
 they report on belong to the library and are described in `docs/manual.rst`
 in [the tcslog repository](https://github.com/vomlehn/tcslog).
 
+## License
+
+Dual licensed under MIT OR Apache-2.0.
+
+## Deliverables
+
+- **crates.io:**
+  - [`tcslog-tools`](https://crates.io/crates/tcslog-tools), the
+    `tcslog-dump` and `tcslog-dumphdr` commands, which read a tcslog log
+    and a segment file's header. Needs:
+    - a Rust toolchain, 1.75 or later: [rustup](https://rustup.rs) or the
+      system; not supplied.
+    - `tcslog` 0.7, without its `write` feature, and `clap`: crates.io;
+      Cargo fetches them.
+- **rpm:**
+  - `tcslog-tools`, under `/opt/tcs`: the `tcslog-dump` and
+    `tcslog-dumphdr` commands, with the tcslog library built in,
+    `tcslog-tools-links`, which links them into `/usr/local/bin`, and the
+    documentation (0.3.0 is on
+    [GitHub](https://github.com/vomlehn/tcslog-tools/releases/tag/v0.3.0)).
+    Needs:
+    - the C library and `libgcc_s`: the distribution; installed with it.
+- **deb:**
+  - `tcslog-tools`, under `/opt/tcs`: the `tcslog-dump` and
+    `tcslog-dumphdr` commands, with the tcslog library built in,
+    `tcslog-tools-links`, which links them into `/usr/local/bin`, and the
+    documentation (0.3.0 is on
+    [GitHub](https://github.com/vomlehn/tcslog-tools/releases/tag/v0.3.0)).
+    Needs:
+    - `libc6` and `libgcc-s1`: the distribution; installed with it.
+
 ## See also
 
 - [The tcslog-tools manual](https://vomlehn.github.io/tcslog-tools/docs/tcslog-tools.html):
@@ -294,7 +325,3 @@ in [the tcslog repository](https://github.com/vomlehn/tcslog).
   relays commands and telemetry between an operations center and a
   vehicle's devices; tcslog and these tools are among the TCS projects
   around it.
-
-## License
-
-Dual licensed under MIT OR Apache-2.0.
