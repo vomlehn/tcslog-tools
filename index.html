@@ -252,8 +252,9 @@ id="toc-building-from-a-checkout">Building from a checkout</a></li>
 are</a></li>
 <li><a href="#documentation"
 id="toc-documentation">Documentation</a></li>
-<li><a href="#see-also" id="toc-see-also">See also</a></li>
 <li><a href="#license" id="toc-license">License</a></li>
+<li><a href="#deliverables" id="toc-deliverables">Deliverables</a></li>
+<li><a href="#see-also" id="toc-see-also">See also</a></li>
 </ul>
 </nav>
 <p>Command-line tools for inspecting <a
@@ -526,6 +527,52 @@ published: see below.</p>
 rules they report on belong to the library and are described in
 <code>docs/manual.rst</code> in <a
 href="https://github.com/vomlehn/tcslog">the tcslog repository</a>.</p>
+<h1 id="license">License</h1>
+<p>Dual licensed under MIT OR Apache-2.0.</p>
+<h1 id="deliverables">Deliverables</h1>
+<ul>
+<li><strong>crates.io:</strong>
+<ul>
+<li><a
+href="https://crates.io/crates/tcslog-tools"><code>tcslog-tools</code></a>,
+the <code>tcslog-dump</code> and <code>tcslog-dumphdr</code> commands,
+which read a tcslog log and a segment file’s header. Needs:
+<ul>
+<li>a Rust toolchain, 1.75 or later: <a
+href="https://rustup.rs">rustup</a> or the system; not supplied.</li>
+<li><code>tcslog</code> 0.7, without its <code>write</code> feature, and
+<code>clap</code>: crates.io; Cargo fetches them.</li>
+</ul></li>
+</ul></li>
+<li><strong>rpm:</strong>
+<ul>
+<li><code>tcslog-tools</code>, under <code>/opt/tcs</code>: the
+<code>tcslog-dump</code> and <code>tcslog-dumphdr</code> commands, with
+the tcslog library built in, <code>tcslog-tools-links</code>, which
+links them into <code>/usr/local/bin</code>, and the documentation
+(0.3.0 is on <a
+href="https://github.com/vomlehn/tcslog-tools/releases/tag/v0.3.0">GitHub</a>).
+Needs:
+<ul>
+<li>the C library and <code>libgcc_s</code>: the distribution; installed
+with it.</li>
+</ul></li>
+</ul></li>
+<li><strong>deb:</strong>
+<ul>
+<li><code>tcslog-tools</code>, under <code>/opt/tcs</code>: the
+<code>tcslog-dump</code> and <code>tcslog-dumphdr</code> commands, with
+the tcslog library built in, <code>tcslog-tools-links</code>, which
+links them into <code>/usr/local/bin</code>, and the documentation
+(0.3.0 is on <a
+href="https://github.com/vomlehn/tcslog-tools/releases/tag/v0.3.0">GitHub</a>).
+Needs:
+<ul>
+<li><code>libc6</code> and <code>libgcc-s1</code>: the distribution;
+installed with it.</li>
+</ul></li>
+</ul></li>
+</ul>
 <h1 id="see-also">See also</h1>
 <ul>
 <li><a
@@ -542,7 +589,5 @@ software that relays commands and telemetry between an operations center
 and a vehicle’s devices; tcslog and these tools are among the TCS
 projects around it.</li>
 </ul>
-<h1 id="license">License</h1>
-<p>Dual licensed under MIT OR Apache-2.0.</p>
 </body>
 </html>
