@@ -89,13 +89,12 @@ Install both tools from the registry::
 with, which support Rust 1.75. Without it, Cargo before 1.84 picks the
 newest versions of every dependency, some of which need a newer Rust.
 
-Or from a checkout. The ``tcslog`` dependency is a path to a sibling
-checkout, and installing and packaging use tcs-helpers
+Or from a checkout. The ``tcslog`` dependency comes from crates.io, as
+it does for the published crate. Installing and packaging use tcs-helpers
 (https://github.com/vomlehn/tcs-helpers), the packaging scripts and make
-rules the TCS projects share, from a sibling checkout too, so clone all
-three side by side::
+rules the TCS projects share, from a sibling checkout, so clone the two
+side by side::
 
-    git clone https://github.com/vomlehn/tcslog.git
     git clone https://github.com/vomlehn/tcs-helpers.git
     git clone https://github.com/vomlehn/tcslog-tools.git
     make -C tcslog-tools install

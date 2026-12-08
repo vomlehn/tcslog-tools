@@ -1,5 +1,5 @@
-# Runs make check and make test against the sibling tcslog checkout, as
-# they run on a developer's machine, and builds and tests under Rust
+# Runs make check and make test, with tcslog from crates.io, as they run
+# on a developer's machine, and builds and tests under Rust
 # 1.75, the rust-version Cargo.toml declares, with the committed lock
 # file.
 
@@ -22,11 +22,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: tcslog-tools
-      # The tcslog dependency is a path to a sibling checkout.
-      - uses: actions/checkout@v4
-        with:
-          repository: vomlehn/tcslog
-          path: tcslog
       # tcs-helpers, beside them as on a developer's machine: make check
       # runs its operational-names.
       - uses: actions/checkout@v4
@@ -54,10 +49,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: tcslog-tools
-      - uses: actions/checkout@v4
-        with:
-          repository: vomlehn/tcslog
-          path: tcslog
       - uses: dtolnay/rust-toolchain@1.75
       - name: cargo test --locked
         working-directory: tcslog-tools

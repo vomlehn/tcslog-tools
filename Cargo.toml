@@ -32,10 +32,9 @@ clap = { version = "4", features = ["derive"] }
 # library's build-time timer resolution out of the build, so these tools
 # need no TIMER_RESOLUTION and no .cargo/config.toml.
 #
-# The path is a sibling checkout, used when both repositories are cloned
-# side by side; `cargo publish` substitutes the registry version for it.
+# From crates.io, as the published crate has it, never a checkout beside
+# this one, so that what is built and tested here is what users build.
 [dependencies.tcslog]
-path = "../tcslog/tcslog"
 version = "0.7"
 default-features = false
 

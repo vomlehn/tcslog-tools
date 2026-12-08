@@ -445,13 +445,12 @@ command line, or standard input when none is named. It reads only the
 header, so the standard input form works on a pipe whose writer is still
 running. A read failure exits 1 and a usage error exits 2.</p>
 <h1 id="building-from-a-checkout">Building from a checkout</h1>
-<p>The <code>tcslog</code> dependency is a path to a sibling checkout,
-and installing and packaging use <a
+<p>The <code>tcslog</code> dependency comes from crates.io, as it does
+for the published crate, so no <code>tcslog</code> checkout is needed.
+Installing and packaging use <a
 href="https://github.com/vomlehn/tcs-helpers">tcs-helpers</a>, the
 packaging scripts and make rules the TCS projects share, from a sibling
-checkout too, so clone all three side by side, each under its own name:
-the path is <code>../tcslog/tcslog</code>, so a <code>tcslog</code>
-checkout named otherwise is not found.</p>
+checkout, so clone the two side by side, each under its own name.</p>
 <p>Building needs a Rust toolchain with <code>clippy</code> and
 <code>rustfmt</code> for <code>make check</code>: the newest stable,
 which <code>rust-toolchain.toml</code> asks rustup for and
@@ -466,15 +465,14 @@ check, and for installing and packaging; and, to package,
 <code>dpkg-dev</code>, and <code>rpm</code> for the RPM. tcslog’s
 <code>make install-tools</code>, from the checkout beside this one,
 installs them all; this repository has no script of its own.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcslog.git</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcs-helpers.git</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcslog-tools.git</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> tcslog-tools</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> build       <span class="co"># both tools, into target/debug</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test         <span class="co"># their tests: cargo test</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> check        <span class="co"># cargo check, clippy, rustfmt, and the name check</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> docs         <span class="co"># docs/tcslog-tools.html, from docs/tcslog-tools.rst</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> release      <span class="co"># test, then build optimised into target/release</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcs-helpers.git</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcslog-tools.git</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> tcslog-tools</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> build       <span class="co"># both tools, into target/debug</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test         <span class="co"># their tests: cargo test</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> check        <span class="co"># cargo check, clippy, rustfmt, and the name check</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> docs         <span class="co"># docs/tcslog-tools.html, from docs/tcslog-tools.rst</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> release      <span class="co"># test, then build optimised into target/release</span></span></code></pre></div>
 <p><code>make help</code> lists the rest: <code>format</code>,
 <code>hooks</code>, which has git run tcs-helpers’ pre-commit hook, and
 <code>clean</code>. There is no <code>make all</code>: plain

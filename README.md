@@ -201,12 +201,11 @@ failure exits 1 and a usage error exits 2.
 
 ## Building from a checkout
 
-The `tcslog` dependency is a path to a sibling checkout, and installing and
+The `tcslog` dependency comes from crates.io, as it does for the
+published crate, so no `tcslog` checkout is needed. Installing and
 packaging use [tcs-helpers](https://github.com/vomlehn/tcs-helpers), the
 packaging scripts and make rules the TCS projects share, from a sibling
-checkout too, so clone all three side by side, each under its own name:
-the path is `../tcslog/tcslog`, so a `tcslog` checkout named otherwise is
-not found.
+checkout, so clone the two side by side, each under its own name.
 
 Building needs a Rust toolchain with `clippy` and `rustfmt` for `make
 check`: the newest stable, which `rust-toolchain.toml` asks rustup for and
@@ -221,7 +220,6 @@ the checkout beside this one, installs them all; this repository has no
 script of its own.
 
 ```sh
-git clone https://github.com/vomlehn/tcslog.git
 git clone https://github.com/vomlehn/tcs-helpers.git
 git clone https://github.com/vomlehn/tcslog-tools.git
 cd tcslog-tools

@@ -16,7 +16,7 @@ library version it requires.
 
 ## [Unreleased]
 
-## [0.3.1] - 2026-11-15
+## [0.3.1] - 2026-12-08
 
 Requires `tcslog` 0.7, which split its code generator into a package of
 its own, tcslog-gen, and left the library, and the stored formats it
@@ -28,6 +28,9 @@ and the library target exports nothing.
 - Built against `tcslog` 0.7 rather than 0.6. The checkout beside this
   one is 0.7.0, which the old requirement, `^0.6`, refused, so the
   packages would not build.
+- `tcslog` comes from crates.io, as it does for the published crate,
+  rather than from a checkout beside this one, so building from a
+  checkout needs no `tcslog` checkout, and CI checks none out.
 - Installing and packaging use the packaging scripts the TCS projects
   share -- the package linter, the Debian file generator and the
   `tcslog-tools-links` template -- from a checkout of

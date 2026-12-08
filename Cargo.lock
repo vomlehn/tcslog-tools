@@ -154,6 +154,8 @@ dependencies = [
 [[package]]
 name = "tcslog"
 version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "66d189739ab05456c88639bd5572c6199351391a69e47f2355675782fb08bd9f"
 dependencies = [
  "thiserror",
 ]
