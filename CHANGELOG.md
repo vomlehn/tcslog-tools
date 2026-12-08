@@ -16,6 +16,13 @@ library version it requires.
 
 ## [Unreleased]
 
+### Added
+
+- `make release-set`, which `make check` runs, fails where a TCS
+  deliverable this is built from is at another version than tcs-helpers'
+  release set, or comes from a checkout of another project. It needs
+  tcs-helpers 0.15.0.
+
 ## [0.3.1] - 2026-12-08
 
 Requires `tcslog` 0.7, which split its code generator into a package of
