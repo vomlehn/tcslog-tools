@@ -65,6 +65,12 @@ and the library target exports nothing.
   .deb's `Installed-Size`, 4 KiB smaller for no longer counting the
   `DEBIAN` directory, which is not installed.
 
+### Fixed
+
+- The packages take the programs from where cargo built them,
+  `CARGO_TARGET_DIR` where that is set, as portable-packages sets it,
+  rather than always `target/release`.
+
 ## [0.3.0] - 2026-10-30
 
 Requires `tcslog` 0.6, whose stored format 1.1 widens a `VariableTsRc`

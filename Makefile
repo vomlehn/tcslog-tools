@@ -120,6 +120,11 @@ rust-current: tcs-helpers	## Fail unless Rust is the newest stable
 # quarter off each. STRIP=0 keeps them as cargo built them, for a
 # debugger.
 #
+# Where cargo puts the programs it builds for installing: target/release,
+# or CARGO_TARGET_DIR's release directory where that is set, as
+# portable-packages sets it for its container's build.
+RELEASE_DIR := $(or $(CARGO_TARGET_DIR),target)/release
+
 # THIRD-PARTY-NOTICES, which tcs-helpers' third-party-notices.py writes,
 # lists the crates compiled into the programs, with the licence notices
 # each requires to go with every copy.
@@ -127,7 +132,7 @@ rust-current: tcs-helpers	## Fail unless Rust is the newest stable
 install-files: docs tcs-helpers	## Build, strip (STRIP=0: don't), copy to PREFIX
 	@echo "Installing tcslog-tools $(VERSION) to $(DESTDIR)$(PREFIX)..."
 	cargo build --release --locked
-	install -D -m 755 -t $(BINDIR) $(addprefix target/release/,$(BINS))
+	install -D -m 755 -t $(BINDIR) $(addprefix $(RELEASE_DIR)/,$(BINS))
 	install -d $(SBINDIR)
 	sed -e 's|@PACKAGE@|tcslog-tools|g' -e 's|@PREFIX@|$(PREFIX)|g' \
 		-e 's|@PROGRAMS@|$(BINS)|g' \
