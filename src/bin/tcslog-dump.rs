@@ -7,13 +7,14 @@
 //! cargo run --bin tcslog-dump -- <dir> <prefix> <suffix>
 //! ```
 
-use std::error::Error;
 use std::fmt::Write as _;
 
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser};
 
-use tcslog::{record_trailer, LogError, LogRead, Meta, SegmentHeader};
+use tcslog::{
+    format_timestamp, record_trailer, LogError, LogRead, Meta, SegmentHeader,
+};
 
 /// The payload bytes a record is read into unless `--rec-size` says
 /// otherwise: 64 KiB, as tcslog's own record iterator reads.
@@ -21,7 +22,9 @@ const DEFAULT_REC_SIZE: u32 = 64 * 1024;
 
 /// Print a tcslog file
 #[derive(Parser)]
-#[command(version, about)]
+// The name is given because clap would otherwise take the package's,
+// and a usage error or `--version` would call this tool tcslog-tools.
+#[command(name = "tcslog-dump", version, about)]
 struct Args {
     /// Directory in which the log file lives
     dirname: String,
@@ -55,18 +58,9 @@ struct Args {
 
 /// Parses the command line and prints every record of the log it names,
 /// with segment headers, session ends and a summary under `--verbose`.
-/// Exits 2 on a usage error.
-///
-/// # Returns
-///
-/// `Ok(())` once the whole log has been printed.
-///
-/// # Errors
-///
-/// The reader's error when the log cannot be opened, or when a read
-/// fails other than by reaching the end, crossing a session boundary,
-/// overflowing the buffer, or losing part of the log.
-fn main() -> Result<(), Box<dyn Error>> {
+/// Exits 2 on a usage error, and 1, with a message on standard error,
+/// when the log cannot be read.
+fn main() {
     let args = Args::try_parse().unwrap_or_else(|e| {
         // `--help` and `--version` are requests, not mistakes. Clap's
         // own exit writes them to standard output and exits 0, which is
@@ -85,7 +79,59 @@ fn main() -> Result<(), Box<dyn Error>> {
         std::process::exit(2);
     });
 
-    let mut log = LogRead::new(&args.dirname, &args.prefix, &args.suffix)?;
+    if let Err(e) = run(&args) {
+        eprintln!("tcslog-dump: {e}");
+        std::process::exit(1);
+    }
+}
+
+/// Explains why a log could not be opened, in terms of what was typed.
+///
+/// # Arguments
+///
+/// * `args` - The parsed command line, for the directory and the names.
+/// * `e`    - The reader's error.
+///
+/// # Returns
+///
+/// The message, naming the directory and saying what to change.
+fn open_error(args: &Args, e: &LogError) -> String {
+    let dir = &args.dirname;
+    match e {
+        LogError::InvalidPathname => format!(
+            "{dir}: not a directory; give the directory that holds \
+             the segment files"
+        ),
+        LogError::NoSegmentFiles => format!(
+            "{dir}: no file is named {}XXXX-XXXX-XXXX-XXXX{}; check the \
+             prefix and suffix, which must match the segment files' \
+             names exactly",
+            args.prefix, args.suffix
+        ),
+        _ => format!("{dir}: {e}"),
+    }
+}
+
+/// Prints every record of the log `args` names.
+///
+/// # Arguments
+///
+/// * `args` - The parsed command line.
+///
+/// # Returns
+///
+/// Nothing of interest once the whole log has been printed.
+///
+/// # Errors
+///
+/// A message naming the directory and the cause when the log cannot be
+/// opened, when no file named as its segment files are holds a segment
+/// file header, or when a read fails other than by reaching the end,
+/// crossing a session boundary, overflowing the buffer, or losing part
+/// of the log.
+fn run(args: &Args) -> Result<(), String> {
+    let mut log = LogRead::new(&args.dirname, &args.prefix, &args.suffix)
+        .map_err(|e| open_error(args, &e))?;
     // Only collect segment headers when they will be printed: the
     // reader buffers them until drained, and a non-verbose run never
     // drains.
@@ -172,9 +218,21 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
             }
             Err(e) => {
-                return Err(e.into());
+                return Err(format!("{}: {e}", args.dirname));
             }
         }
+    }
+
+    // The reader skips a file it cannot use, as it would a deleted one,
+    // so a directory whose names match but whose files are not segment
+    // files reads as an empty log. Said here rather than printing
+    // nothing and exiting 0, which looks like success.
+    if log.segments_opened() == 0 {
+        return Err(format!(
+            "{}: no file named {}XXXX-XXXX-XXXX-XXXX{} is a tcslog \
+             segment file",
+            args.dirname, args.prefix, args.suffix
+        ));
     }
 
     if args.verbose {
@@ -183,7 +241,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         // several segments only ever reports the one it ended in, so
         // counting those undercounts the log's extent.
         println!(
-            "\nread {total} message(s) across {} file(s)",
+            "\nread {total} record(s) across {} file(s)",
             log.segments_opened()
         );
         if files_lost > 0 {
@@ -193,6 +251,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// Prints one whole record: its payload, then the trailer giving its
+/// length and whatever metadata its format carries.
+///
+/// # Arguments
+///
+/// * `text` - Whether to render the bytes as escaped ASCII rather than
+///            hexadecimal.
+/// * `meta` - The record's metadata.
+/// * `buf`  - The record's payload.
 fn print_record(text: bool, meta: Meta, buf: &[u8]) {
     let msg = format_msg(text, buf);
     print!("    {msg} {}", record_trailer(buf.len(), meta));
@@ -288,6 +355,8 @@ fn format_msg(as_ascii: bool, buf: &[u8]) -> String {
 }
 
 /// Prints a segment file's name and its header's fields, one per line.
+/// The identifiers are shown as dates and times, as `tcslog-dumphdr`
+/// shows them; the file's name above them carries the hexadecimal form.
 ///
 /// # Arguments
 ///
@@ -296,8 +365,14 @@ fn format_msg(as_ascii: bool, buf: &[u8]) -> String {
 /// * `h`      - The segment file's header.
 fn print_header(prefix: &str, suffix: &str, h: &SegmentHeader) {
     println!("=== segment file: {}{}{} ===", prefix, h.segment_id, suffix);
-    println!("    segment_id: {}", h.segment_id);
-    println!("    session_id: {}", h.session_id);
+    println!(
+        "    segment_id: {}",
+        format_timestamp(h.segment_id.as_u64())
+    );
+    println!(
+        "    session_id: {}",
+        format_timestamp(h.session_id.as_u64())
+    );
     println!("    max_size:   {}", h.max_size);
     println!("    remaining:  {}", h.remaining);
     println!("    format:     {:?}", h.format);

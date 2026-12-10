@@ -23,6 +23,25 @@ library version it requires.
   release set, or comes from a checkout of another project. It needs
   tcs-helpers 0.15.0.
 
+### Changed
+
+- `tcslog-dump --verbose` shows a segment file's segment and session IDs
+  as dates and times, as `tcslog-dumphdr` does, leaving the hexadecimal
+  form to the file's name above them, and counts "record(s)" rather
+  than "message(s)".
+- `--version` and the usage shown on a usage error name the tool,
+  `tcslog-dump` or `tcslog-dumphdr`, rather than the package,
+  `tcslog-tools`.
+
+### Fixed
+
+- `tcslog-dump` explains a log it cannot open in a message starting
+  `tcslog-dump:` and the directory, saying what to change, rather than
+  `Error: InvalidPathname`, `Error: NoSegmentFiles` or a raw I/O error.
+- `tcslog-dump` fails, with exit status 1, when files are named as the
+  log's segment files are but none is a segment file, rather than
+  printing nothing and exiting 0 as though the log were empty.
+
 ## [0.3.1] - 2026-12-08
 
 Requires `tcslog` 0.7, which split its code generator into a package of

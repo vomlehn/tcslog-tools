@@ -24,7 +24,9 @@ use tcslog::{format_timestamp, SegId, SegmentHeader};
 
 /// Print a tcslog segment file header on a single line
 #[derive(Parser)]
-#[command(version, about)]
+// The name is given because clap would otherwise take the package's,
+// and a usage error or `--version` would call this tool tcslog-tools.
+#[command(name = "tcslog-dumphdr", version, about)]
 struct Args {
     /// Segment file to read. Standard input is read when omitted.
     filename: Option<String>,
@@ -115,8 +117,8 @@ fn header_line(h: &SegmentHeader) -> String {
 
 /// Renders a segment identifier as a date and time. Segment IDs are
 /// wall-clock timestamps in nanoseconds since the UNIX epoch, so the
-/// date is the more informative rendering here; the dashed hex form
-/// that names the file on disk is what `tcslog-dump` prints.
+/// date is the more informative rendering, and `tcslog-dump --verbose`
+/// shows them the same way.
 fn seg_id_date(id: SegId) -> String {
     format_timestamp(id.as_u64())
 }

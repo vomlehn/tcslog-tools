@@ -459,7 +459,8 @@ that <tt class="docutils literal">/opt/tcs/bin</tt> is on your <tt class="docuti
 <pre class="literal-block">
 tcslog-dump --version
 </pre>
-<p>It prints <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>.</p>
+<p>It prints <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>. Releases after 0.3.1 print the
+tool's own name instead: <tt class="docutils literal"><span class="pre">tcslog-dump</span></tt> and the version.</p>
 </li>
 </ol>
 <p>To remove it: <tt class="docutils literal">sudo apt remove <span class="pre">tcslog-tools</span></tt> or <tt class="docutils literal">sudo dnf remove
@@ -563,21 +564,23 @@ temp=22C (8 bytes, ts=2026-12-10T07:08:56.865228698Z, rc=2)
 </pre>
 </li>
 <li><p class="first">Add <tt class="docutils literal"><span class="pre">--verbose</span></tt> to see each segment file's header before its
-records, and totals at the end:</p>
+records, and totals at the end. A segment ID is the time its file
+was started: the file's name gives it in hexadecimal, and the header
+as a date and time:</p>
 <pre class="literal-block">
 tcslog-dump demo-log tlm- .seg --text --verbose
 </pre>
 <pre class="literal-block">
 === segment file: tlm-18ef-d2c8-f387-ec7c.seg ===
-    segment_id: 18ef-d2c8-f387-ec7c
-    session_id: 18ef-d2c8-f387-ec7c
+    segment_id: 2026-12-10T07:08:56.865180796Z
+    session_id: 2026-12-10T07:08:56.865180796Z
     max_size:   181
     remaining:  0
     format:     VariableTsRc
     sequence:   0
     temp=21C (8 bytes, ts=2026-12-10T07:08:56.865218731Z, rc=1)
     ...
-read 10 message(s) across 3 file(s)
+read 10 record(s) across 3 file(s)
 </pre>
 </li>
 <li><p class="first">Look at one file's header on its own:</p>
@@ -636,7 +639,8 @@ header is read separately and does not count.</dd>
 <dd>Print the options on standard output and exit 0, so that the help can
 be piped.</dd>
 <dt><tt class="docutils literal"><span class="pre">-V</span></tt>, <tt class="docutils literal"><span class="pre">--version</span></tt></dt>
-<dd>Print the version, as <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>, the same way.</dd>
+<dd>Print the version, as <tt class="docutils literal"><span class="pre">tcslog-dump</span> 0.3.1</tt>, the same way. 0.3.1
+itself prints <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>.</dd>
 </dl>
 </div>
 <div class="section" id="exit-status">
@@ -646,9 +650,11 @@ be piped.</dd>
 <dd>The log was read to its end. Losses it found are reported, not
 failures.</dd>
 <dt>1</dt>
-<dd>The log couldn't be read: no such directory, no segment files with
-that prefix and suffix, or a read failed. A message on standard
-error says which.</dd>
+<dd>The log couldn't be read: no such directory, no file named with
+that prefix and suffix, no such file that is a segment file, or a
+read failed. A message on standard error, starting
+<tt class="docutils literal"><span class="pre">tcslog-dump:</span></tt> and the directory, says which. (0.3.1 and earlier
+exit 0 when no file is a segment file, having printed nothing.)</dd>
 <dt>2</dt>
 <dd>The command line was wrong. The complaint and the help go to
 standard error, leaving standard output carrying nothing but what
@@ -690,7 +696,8 @@ standard-input form works on a pipe whose writer is still running.</p>
 <dt><tt class="docutils literal"><span class="pre">-h</span></tt>, <tt class="docutils literal"><span class="pre">--help</span></tt></dt>
 <dd>Print the usage on standard output and exit 0.</dd>
 <dt><tt class="docutils literal"><span class="pre">-V</span></tt>, <tt class="docutils literal"><span class="pre">--version</span></tt></dt>
-<dd>Print the version, as <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>, and exit 0.</dd>
+<dd>Print the version, as <tt class="docutils literal"><span class="pre">tcslog-dumphdr</span> 0.3.1</tt>, and exit 0. 0.3.1
+itself prints <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>.</dd>
 </dl>
 </div>
 <div class="section" id="exit-status-1">
@@ -726,19 +733,23 @@ tcslog-dumphdr &lt; /var/telemetry/tlm-18d9-eafc-543b-c443.seg
 <tt class="docutils literal">. <span class="pre">/etc/profile.d/tcslog-tools.sh</span></tt>. Under <tt class="docutils literal">sudo</tt> or cron, link the
 tools as <a class="reference internal" href="#where-the-package-puts-things">Where the package puts things</a> says. Installed with cargo,
 <tt class="docutils literal"><span class="pre">~/.cargo/bin</span></tt> must be on <tt class="docutils literal">PATH</tt>.</dd>
-<dt><tt class="docutils literal">Error: InvalidPathname</tt></dt>
-<dd>There is no directory of that name. Check the first argument.</dd>
-<dt><tt class="docutils literal">Error: NoSegmentFiles</tt></dt>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dump:</span> &lt;dir&gt;: not a directory; ...</tt></dt>
+<dd>There is no directory of that name. Check the first argument. (0.3.1
+says only <tt class="docutils literal">Error: InvalidPathname</tt>.)</dd>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dump:</span> &lt;dir&gt;: no file is named <span class="pre">&lt;prefix&gt;XXXX...&lt;suffix&gt;;</span> ...</tt></dt>
 <dd>The directory holds no file named with that prefix and suffix. Check
 the second and third arguments against the files' names: in
 <tt class="docutils literal"><span class="pre">tlm-18ef-d2c8-f387-ec7c.seg</span></tt> the prefix is <tt class="docutils literal">tlm-</tt> and the
-suffix <tt class="docutils literal">.seg</tt>, each with its punctuation.</dd>
-<dt><tt class="docutils literal">Error: <span class="pre">IoError(...</span> PermissionDenied <span class="pre">...)</span></tt></dt>
-<dd>You can't read the directory or a file in it. Run as a user who can.</dd>
-<dt><tt class="docutils literal">read 0 message(s) across 0 file(s)</tt>, with <tt class="docutils literal"><span class="pre">--verbose</span></tt></dt>
+suffix <tt class="docutils literal">.seg</tt>, each with its punctuation. (0.3.1 says only
+<tt class="docutils literal">Error: NoSegmentFiles</tt>.)</dd>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dump:</span> &lt;dir&gt;: I/O error: Permission denied (os error 13)</tt></dt>
+<dd>You can't read the directory or a file in it. Run as a user who can.
+(0.3.1 says <tt class="docutils literal">Error: <span class="pre">IoError(...</span> PermissionDenied <span class="pre">...)</span></tt>.)</dd>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dump:</span> &lt;dir&gt;: no file named <span class="pre">&lt;prefix&gt;XXXX...&lt;suffix&gt;</span> is a ...</tt></dt>
 <dd>Files matched the prefix and suffix, but none is a segment file of a
 log. Check that the directory is the log's, and the names its writer
-gave.</dd>
+gave. (0.3.1 prints nothing and exits 0, or with <tt class="docutils literal"><span class="pre">--verbose</span></tt>
+prints <tt class="docutils literal">read 0 message(s) across 0 file(s)</tt>.)</dd>
 <dt><tt class="docutils literal">error: the following required arguments were not provided</tt></dt>
 <dd><tt class="docutils literal"><span class="pre">tcslog-dump</span></tt> takes all three of the directory, the prefix and the
 suffix, in that order.</dd>

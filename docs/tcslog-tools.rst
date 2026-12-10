@@ -62,7 +62,8 @@ Debian 12 or later, RHEL 9 or later and a current Fedora.
 
       tcslog-dump --version
 
-   It prints ``tcslog-tools 0.3.1``.
+   It prints ``tcslog-tools 0.3.1``. Releases after 0.3.1 print the
+   tool's own name instead: ``tcslog-dump`` and the version.
 
 To remove it: ``sudo apt remove tcslog-tools`` or ``sudo dnf remove
 tcslog-tools``.
@@ -166,22 +167,24 @@ your own, start at step 3.
       ...
 
 5. Add ``--verbose`` to see each segment file's header before its
-   records, and totals at the end::
+   records, and totals at the end. A segment ID is the time its file
+   was started: the file's name gives it in hexadecimal, and the header
+   as a date and time::
 
       tcslog-dump demo-log tlm- .seg --text --verbose
 
    ::
 
       === segment file: tlm-18ef-d2c8-f387-ec7c.seg ===
-          segment_id: 18ef-d2c8-f387-ec7c
-          session_id: 18ef-d2c8-f387-ec7c
+          segment_id: 2026-12-10T07:08:56.865180796Z
+          session_id: 2026-12-10T07:08:56.865180796Z
           max_size:   181
           remaining:  0
           format:     VariableTsRc
           sequence:   0
           temp=21C (8 bytes, ts=2026-12-10T07:08:56.865218731Z, rc=1)
           ...
-      read 10 message(s) across 3 file(s)
+      read 10 record(s) across 3 file(s)
 
 6. Look at one file's header on its own::
 
@@ -242,7 +245,8 @@ Options
     be piped.
 
 ``-V``, ``--version``
-    Print the version, as ``tcslog-tools 0.3.1``, the same way.
+    Print the version, as ``tcslog-dump 0.3.1``, the same way. 0.3.1
+    itself prints ``tcslog-tools 0.3.1``.
 
 Exit status
 -----------
@@ -250,9 +254,11 @@ Exit status
     The log was read to its end. Losses it found are reported, not
     failures.
 1
-    The log couldn't be read: no such directory, no segment files with
-    that prefix and suffix, or a read failed. A message on standard
-    error says which.
+    The log couldn't be read: no such directory, no file named with
+    that prefix and suffix, no such file that is a segment file, or a
+    read failed. A message on standard error, starting
+    ``tcslog-dump:`` and the directory, says which. (0.3.1 and earlier
+    exit 0 when no file is a segment file, having printed nothing.)
 2
     The command line was wrong. The complaint and the help go to
     standard error, leaving standard output carrying nothing but what
@@ -293,7 +299,8 @@ Options
     Print the usage on standard output and exit 0.
 
 ``-V``, ``--version``
-    Print the version, as ``tcslog-tools 0.3.1``, and exit 0.
+    Print the version, as ``tcslog-dumphdr 0.3.1``, and exit 0. 0.3.1
+    itself prints ``tcslog-tools 0.3.1``.
 
 Exit status
 -----------
@@ -327,22 +334,26 @@ Each entry starts with what you see.
     tools as `Where the package puts things`_ says. Installed with cargo,
     ``~/.cargo/bin`` must be on ``PATH``.
 
-``Error: InvalidPathname``
-    There is no directory of that name. Check the first argument.
+``tcslog-dump: <dir>: not a directory; ...``
+    There is no directory of that name. Check the first argument. (0.3.1
+    says only ``Error: InvalidPathname``.)
 
-``Error: NoSegmentFiles``
+``tcslog-dump: <dir>: no file is named <prefix>XXXX...<suffix>; ...``
     The directory holds no file named with that prefix and suffix. Check
     the second and third arguments against the files' names: in
     ``tlm-18ef-d2c8-f387-ec7c.seg`` the prefix is ``tlm-`` and the
-    suffix ``.seg``, each with its punctuation.
+    suffix ``.seg``, each with its punctuation. (0.3.1 says only
+    ``Error: NoSegmentFiles``.)
 
-``Error: IoError(... PermissionDenied ...)``
+``tcslog-dump: <dir>: I/O error: Permission denied (os error 13)``
     You can't read the directory or a file in it. Run as a user who can.
+    (0.3.1 says ``Error: IoError(... PermissionDenied ...)``.)
 
-``read 0 message(s) across 0 file(s)``, with ``--verbose``
+``tcslog-dump: <dir>: no file named <prefix>XXXX...<suffix> is a ...``
     Files matched the prefix and suffix, but none is a segment file of a
     log. Check that the directory is the log's, and the names its writer
-    gave.
+    gave. (0.3.1 prints nothing and exits 0, or with ``--verbose``
+    prints ``read 0 message(s) across 0 file(s)``.)
 
 ``error: the following required arguments were not provided``
     ``tcslog-dump`` takes all three of the directory, the prefix and the

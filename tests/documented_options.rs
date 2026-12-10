@@ -41,13 +41,10 @@ fn options_offered(exe: &str) -> BTreeSet<String> {
         .arg("--help")
         .output()
         .unwrap_or_else(|e| panic!("cannot run {exe}: {e}"));
-    // Both tools hand `--help` to the same arm as a usage error, which
-    // writes to standard error and exits 2 rather than writing to
-    // standard output and exiting 0. Both streams are read and the
-    // status is not checked, so this test holds whichever way that is
-    // settled; it is not the test's business to assert it.
-    let mut help = String::from_utf8_lossy(&out.stdout).to_string();
-    help.push_str(&String::from_utf8_lossy(&out.stderr));
+    // `--help` is a request, so it goes to standard output and exits 0;
+    // tests/errors.rs holds the tools to that. Only standard output is
+    // read here.
+    let help = String::from_utf8_lossy(&out.stdout).to_string();
     // The help lists each option as `-x, --long`, and the usage line
     // above it names none of them, so scanning the whole output for
     // long options yields exactly the set offered.
