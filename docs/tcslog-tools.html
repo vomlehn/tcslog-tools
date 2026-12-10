@@ -368,190 +368,493 @@ ul.auto-toc {
 <p class="topic-title"><a class="reference internal" href="#top">Table of Contents</a></p>
 <ul class="simple">
 <li><a class="reference internal" href="#introduction" id="toc-entry-1">Introduction</a></li>
-<li><a class="reference internal" href="#building-and-installation" id="toc-entry-2">Building and Installation</a><ul>
-<li><a class="reference internal" href="#prerequisites" id="toc-entry-3">Prerequisites</a></li>
-<li><a class="reference internal" href="#installing" id="toc-entry-4">Installing</a></li>
+<li><a class="reference internal" href="#installing" id="toc-entry-2">Installing</a><ul>
+<li><a class="reference internal" href="#from-the-packages" id="toc-entry-3">From the packages</a></li>
+<li><a class="reference internal" href="#with-cargo" id="toc-entry-4">With cargo</a></li>
+<li><a class="reference internal" href="#where-the-package-puts-things" id="toc-entry-5">Where the package puts things</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#reading-a-whole-log-tcslog-dump" id="toc-entry-5">Reading a whole log: tcslog-dump</a></li>
-<li><a class="reference internal" href="#examining-one-segment-file-tcslog-dumphdr" id="toc-entry-6">Examining one segment file: tcslog-dumphdr</a></li>
-<li><a class="reference internal" href="#see-also" id="toc-entry-7">See Also</a></li>
+<li><a class="reference internal" href="#getting-started" id="toc-entry-6">Getting Started</a></li>
+<li><a class="reference internal" href="#tcslog-dump" id="toc-entry-7">tcslog-dump</a><ul>
+<li><a class="reference internal" href="#synopsis" id="toc-entry-8">Synopsis</a></li>
+<li><a class="reference internal" href="#description" id="toc-entry-9">Description</a></li>
+<li><a class="reference internal" href="#options" id="toc-entry-10">Options</a></li>
+<li><a class="reference internal" href="#exit-status" id="toc-entry-11">Exit status</a></li>
+<li><a class="reference internal" href="#examples" id="toc-entry-12">Examples</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#tcslog-dumphdr" id="toc-entry-13">tcslog-dumphdr</a><ul>
+<li><a class="reference internal" href="#synopsis-1" id="toc-entry-14">Synopsis</a></li>
+<li><a class="reference internal" href="#description-1" id="toc-entry-15">Description</a></li>
+<li><a class="reference internal" href="#options-1" id="toc-entry-16">Options</a></li>
+<li><a class="reference internal" href="#exit-status-1" id="toc-entry-17">Exit status</a></li>
+<li><a class="reference internal" href="#examples-1" id="toc-entry-18">Examples</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#troubleshooting" id="toc-entry-19">Troubleshooting</a></li>
+<li><a class="reference internal" href="#building-from-the-source" id="toc-entry-20">Building from the Source</a><ul>
+<li><a class="reference internal" href="#requirements" id="toc-entry-21">Requirements</a></li>
+<li><a class="reference internal" href="#building-and-testing" id="toc-entry-22">Building and testing</a></li>
+<li><a class="reference internal" href="#installing-what-you-built" id="toc-entry-23">Installing what you built</a></li>
+<li><a class="reference internal" href="#packages" id="toc-entry-24">Packages</a></li>
+<li><a class="reference internal" href="#releasing" id="toc-entry-25">Releasing</a></li>
+<li><a class="reference internal" href="#used-by-tcslog-s-tests" id="toc-entry-26">Used by tcslog's tests</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#see-also" id="toc-entry-27">See Also</a></li>
 </ul>
 </div>
 <div class="section" id="introduction">
 <h1><a class="toc-backref" href="#toc-entry-1">Introduction</a></h1>
-<p><tt class="docutils literal"><span class="pre">tcslog-tools</span></tt> is two command-line programs that read Tcslog logs:
-<tt class="docutils literal"><span class="pre">tcslog-dump</span></tt>, which walks a whole log and prints the records it
-recovers, and <tt class="docutils literal"><span class="pre">tcslog-dumphdr</span></tt>, which prints one segment file's
-header.</p>
-<p>The library they read with is used from Rust, C/C++, and Python 3, and
-the stored format does not depend on which of them wrote a log, so
-these tools read any Tcslog log whatever language its writer was in.</p>
-<p>They are a crate separate from the <tt class="docutils literal">tcslog</tt> library, in its own
-repository, because they only read a log: they want neither the
-library's <tt class="docutils literal">write</tt> feature nor the build-time timer resolution that
-comes with it, and someone who only needs to look at a log should not
-have to build the writing side to do it.</p>
-<p>The log format they read, the record formats, and the recovery rules
-they report on are described in the library's documentation,
-<tt class="docutils literal">docs/manual.rst</tt> in the <a class="reference external" href="https://github.com/vomlehn/tcslog">tcslog repository</a>.</p>
-</div>
-<div class="section" id="building-and-installation">
-<h1><a class="toc-backref" href="#toc-entry-2">Building and Installation</a></h1>
-<div class="section" id="prerequisites">
-<h2><a class="toc-backref" href="#toc-entry-3">Prerequisites</a></h2>
-<p>A Rust toolchain of version 1.75 or later. No <tt class="docutils literal">TIMER_RESOLUTION</tt> is
-needed: that value is required only when creating segment files, and
-neither tool creates one.</p>
-<p>The <tt class="docutils literal">tcslog</tt> library, version 0.7. Which stored segment file formats a
-build of these tools understands follows from that version rather than
-from this crate's: a build reads a file whose major format version
-matches the library's and whose minor version is no greater. 0.7 reads
-format 1.1, which 0.6.0 introduced, and 1.0, which 0.5.0 did; a log
-written by a release before 0.5.0, in format 0.1, is refused.</p>
-<p>The library's breaking changes have been outside what these tools use,
-or only in their tests.</p>
-<p><tt class="docutils literal">WriteCallbacks</tt>, the callbacks a writer is given, was a structure of
-three function pointers through 0.2.x and is a trait of three methods
-from 0.3.0, so that an implementation can keep whatever state the
-callbacks need. It breaks every caller that writes; neither tool writes,
-and taking the library with its default features off leaves its
-<tt class="docutils literal">write</tt> module out of this build altogether, so there is nothing here
-to break.</p>
-<p><tt class="docutils literal">Record</tt>, the value <tt class="docutils literal"><span class="pre">LogRead::iter()</span></tt> yields, gained a field in
-0.4.0 saying whether the record is a whole one or only its front. That
-breaks a caller that builds or exhaustively destructures one; neither
-tool does either, and neither names <tt class="docutils literal">Record</tt>, both reading through
-<tt class="docutils literal"><span class="pre">LogRead::read()</span></tt> into a buffer of their own. <tt class="docutils literal"><span class="pre">tcslog-dump</span></tt> already
-reports the distinction the field carries, because <tt class="docutils literal">read()</tt> always
-made it: a record cut short arrives as <tt class="docutils literal">ReadTruncated</tt> with the bytes
-recovered, and the tool prints them marked. It was the iterator that
-handed partial records back unmarked, and the iterator is what 0.4.0
-fixes.</p>
-<p><tt class="docutils literal">SegmentHeader</tt> gained <tt class="docutils literal">version_minor</tt> in 0.6.0, which breaks code
-that builds one field by field. Only <tt class="docutils literal"><span class="pre">tcslog-dumphdr</span></tt>'s tests do, and
-they give it; the tool itself only reads headers.</p>
-<p>0.7.0 renamed the C library, which these tools do not use, and changed
-nothing they read. The requirement moves because a caret requirement on
-one 0.x release does not match the next: a copy of these tools built
-against an earlier <tt class="docutils literal">tcslog</tt> goes on working for the formats that
-release reads; this says which release they are built against from here.</p>
+<p><tt class="docutils literal"><span class="pre">tcslog-tools</span></tt> is two command-line programs that read Tcslog logs, the
+telemetry a vehicle stores on board while it is out of contact:</p>
+<dl class="docutils">
+<dt><tt class="docutils literal"><span class="pre">tcslog-dump</span></tt></dt>
+<dd>Walks a whole log -- a directory of segment files sharing a prefix
+and a suffix -- and prints the records it recovers, with the losses
+it found.</dd>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dumphdr</span></tt></dt>
+<dd>Prints one segment file's header. It reads the bytes it is handed
+and never the file's name, so it also serves a file that has been
+renamed or copied out of its log.</dd>
+</dl>
+<p>Both only read. A log written from Rust, C, C++ or Python is the same on
+disk, so they read any Tcslog log, whatever its writer was written in.
+This release is built with the <tt class="docutils literal">tcslog</tt> library 0.7, which reads
+stored formats 1.0 and 1.1; a log written by a release of the library
+before 0.5.0, in format 0.1, is refused.</p>
+<p>The log format, the record formats and the recovery rules the tools
+report on belong to the library, and are described in the <a class="reference external" href="https://vomlehn.github.io/tcslog/docs/manual.html">Tcslog
+manual</a>.</p>
 </div>
 <div class="section" id="installing">
-<h2><a class="toc-backref" href="#toc-entry-4">Installing</a></h2>
-<p>Install both tools from the registry:</p>
+<h1><a class="toc-backref" href="#toc-entry-2">Installing</a></h1>
+<p>Choose one way. Both tools need nothing else installed to run: the
+library is built into them.</p>
+<div class="section" id="from-the-packages">
+<h2><a class="toc-backref" href="#toc-entry-3">From the packages</a></h2>
+<p>The packages are for x86-64, and install on Ubuntu 22.04 or later,
+Debian 12 or later, RHEL 9 or later and a current Fedora.</p>
+<ol class="arabic">
+<li><p class="first">Download the package for your system from the latest release,
+<a class="reference external" href="https://github.com/vomlehn/tcslog-tools/releases">https://github.com/vomlehn/tcslog-tools/releases</a>: for 0.3.1,</p>
+<pre class="literal-block">
+curl -LO https://github.com/vomlehn/tcslog-tools/releases/download/v0.3.1/tcslog-tools_0.3.1-1_amd64.deb
+curl -LO https://github.com/vomlehn/tcslog-tools/releases/download/v0.3.1/tcslog-tools-0.3.1-1.x86_64.rpm
+</pre>
+<p>The <tt class="docutils literal">.deb</tt> is for Debian and Ubuntu, the <tt class="docutils literal">.rpm</tt> for Fedora and
+RHEL.</p>
+</li>
+<li><p class="first">Install it. The <tt class="docutils literal">./</tt> matters: without it, <tt class="docutils literal">apt</tt> looks for a
+package of that name in its archive:</p>
+<pre class="literal-block">
+sudo apt install ./tcslog-tools_0.3.1-1_amd64.deb
+sudo dnf install ./tcslog-tools-0.3.1-1.x86_64.rpm
+</pre>
+</li>
+<li><p class="first">Log out and in again, or run <tt class="docutils literal">. <span class="pre">/etc/profile.d/tcslog-tools.sh</span></tt>, so
+that <tt class="docutils literal">/opt/tcs/bin</tt> is on your <tt class="docutils literal">PATH</tt>.</p>
+</li>
+<li><p class="first">Check it:</p>
+<pre class="literal-block">
+tcslog-dump --version
+</pre>
+<p>It prints <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>.</p>
+</li>
+</ol>
+<p>To remove it: <tt class="docutils literal">sudo apt remove <span class="pre">tcslog-tools</span></tt> or <tt class="docutils literal">sudo dnf remove
+<span class="pre">tcslog-tools</span></tt>.</p>
+</div>
+<div class="section" id="with-cargo">
+<h2><a class="toc-backref" href="#toc-entry-4">With cargo</a></h2>
+<p>With Rust 1.75 or later:</p>
 <pre class="literal-block">
 cargo install --locked tcslog-tools
 </pre>
-<p><tt class="docutils literal"><span class="pre">--locked</span></tt> builds with the dependency versions this crate was tested
-with, which support Rust 1.75. Without it, Cargo before 1.84 picks the
-newest versions of every dependency, some of which need a newer Rust.</p>
-<p>Or from a checkout. The <tt class="docutils literal">tcslog</tt> dependency comes from crates.io, as
-it does for the published crate. Installing and packaging use tcs-helpers
-(<a class="reference external" href="https://github.com/vomlehn/tcs-helpers">https://github.com/vomlehn/tcs-helpers</a>), the packaging scripts and make
-rules the TCS projects share, from a sibling checkout, so clone the two
-side by side:</p>
+<p>This puts both tools in <tt class="docutils literal"><span class="pre">~/.cargo/bin</span></tt>. <tt class="docutils literal"><span class="pre">--locked</span></tt> builds with the
+dependency versions the crate was tested with, which support Rust 1.75;
+without it, Cargo before 1.84 picks the newest versions of every
+dependency, some of which need a newer Rust.</p>
+</div>
+<div class="section" id="where-the-package-puts-things">
+<h2><a class="toc-backref" href="#toc-entry-5">Where the package puts things</a></h2>
+<p>Both tools go in <tt class="docutils literal">/opt/tcs/bin</tt>, under <tt class="docutils literal">/opt/tcs</tt>, the tree the TCS
+packages share (FHS 3.0's <tt class="docutils literal"><span class="pre">/opt/&lt;package&gt;</span></tt>). This manual, the README,
+the licences and the changelog go in <tt class="docutils literal"><span class="pre">/opt/tcs/share/doc/tcslog-tools</span></tt>.
+<tt class="docutils literal"><span class="pre">/etc/profile.d/tcslog-tools.sh</span></tt> adds <tt class="docutils literal">/opt/tcs/bin</tt> to a login
+shell's <tt class="docutils literal">PATH</tt> unless it is there already.</p>
+<p><tt class="docutils literal">sudo</tt>, cron and other minimal environments don't read
+<tt class="docutils literal">/etc/profile.d</tt>, so they don't find the tools. To make them available
+everywhere, link them into <tt class="docutils literal">/usr/local/bin</tt>, which is on every one of
+those paths, <tt class="docutils literal">sudo</tt>'s <tt class="docutils literal">secure_path</tt> included:</p>
+<pre class="literal-block">
+sudo /opt/tcs/sbin/tcslog-tools-links            # link them
+sudo /opt/tcs/sbin/tcslog-tools-links --remove   # undo it
+</pre>
+<p><tt class="docutils literal"><span class="pre">--dir</span></tt> names another directory, such as <tt class="docutils literal">/opt/bin</tt>. It links only
+this package's programs, so it never touches another TCS package's; it
+leaves anything already in the way alone, says so, and exits 1 once it
+has linked the rest. Installing the package makes no links; removing it
+removes them, from <tt class="docutils literal">/usr/local/bin</tt> and <tt class="docutils literal">/opt/bin</tt>.</p>
+</div>
+</div>
+<div class="section" id="getting-started">
+<h1><a class="toc-backref" href="#toc-entry-6">Getting Started</a></h1>
+<p>This makes a small log and reads it with both tools. Making the log uses
+the Python package of the <tt class="docutils literal">tcslog</tt> library, which its own <tt class="docutils literal">tcslog</tt>
+package installs (see the <a class="reference external" href="https://vomlehn.github.io/tcslog/docs/manual.html">Tcslog manual</a>); with a log of
+your own, start at step 3.</p>
+<ol class="arabic">
+<li><p class="first">Save this as <tt class="docutils literal"><span class="pre">make-log.py</span></tt>. It writes ten text records, with
+segment files small enough that the ten fill three of them:</p>
+<pre class="code python literal-block">
+<span class="keyword namespace">import</span><span class="whitespace"> </span><span class="name namespace">os</span><span class="whitespace">
+
+</span><span class="keyword namespace">import</span><span class="whitespace"> </span><span class="name namespace">tcslog</span><span class="whitespace">
+
+
+</span><span class="keyword">class</span><span class="whitespace"> </span><span class="name class">Keep</span><span class="punctuation">(</span><span class="name">tcslog</span><span class="operator">.</span><span class="name">WriteCallbacks</span><span class="punctuation">):</span><span class="whitespace">
+    </span><span class="literal string doc">&quot;&quot;&quot;Keeps every filled segment file in the log.&quot;&quot;&quot;</span><span class="whitespace">
+
+
+</span><span class="name">os</span><span class="operator">.</span><span class="name">makedirs</span><span class="punctuation">(</span><span class="literal string double">&quot;demo-log&quot;</span><span class="punctuation">,</span> <span class="name">exist_ok</span><span class="operator">=</span><span class="keyword constant">True</span><span class="punctuation">)</span><span class="whitespace">
+</span><span class="keyword">with</span> <span class="name">tcslog</span><span class="operator">.</span><span class="name">LogWrite</span><span class="punctuation">(</span><span class="literal string double">&quot;demo-log&quot;</span><span class="punctuation">,</span> <span class="literal string double">&quot;tlm-&quot;</span><span class="punctuation">,</span> <span class="literal string double">&quot;.seg&quot;</span><span class="punctuation">,</span><span class="whitespace">
+</span>                     <span class="name">tcslog</span><span class="operator">.</span><span class="name">segment_file_header_len</span><span class="punctuation">()</span> <span class="operator">+</span> <span class="literal number integer">128</span><span class="punctuation">,</span><span class="whitespace">
+</span>                     <span class="name">tcslog</span><span class="operator">.</span><span class="name">Format</span><span class="operator">.</span><span class="name">VARIABLE_TS_RC</span><span class="punctuation">,</span> <span class="name">Keep</span><span class="punctuation">())</span> <span class="keyword">as</span> <span class="name">log</span><span class="punctuation">:</span><span class="whitespace">
+</span>    <span class="keyword">for</span> <span class="name">i</span> <span class="operator word">in</span> <span class="name builtin">range</span><span class="punctuation">(</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">11</span><span class="punctuation">):</span><span class="whitespace">
+</span>        <span class="name">log</span><span class="operator">.</span><span class="name">write_str</span><span class="punctuation">(</span><span class="literal string affix">f</span><span class="literal string double">&quot;temp=</span><span class="literal string interpol">{</span><span class="literal number integer">20</span><span class="whitespace"> </span><span class="operator">+</span><span class="whitespace"> </span><span class="name">i</span><span class="literal string interpol">}</span><span class="literal string double">C&quot;</span><span class="punctuation">)</span><span class="whitespace">
+</span><span class="name builtin">print</span><span class="punctuation">(</span><span class="literal string double">&quot;wrote 10 records in demo-log&quot;</span><span class="punctuation">)</span>
+</pre>
+</li>
+<li><p class="first">Run it:</p>
+<pre class="literal-block">
+python3 make-log.py
+</pre>
+<p>It prints <tt class="docutils literal">wrote 10 records in <span class="pre">demo-log</span></tt>, and <tt class="docutils literal"><span class="pre">demo-log</span></tt> holds
+three segment files, named by their prefix, an ID and their suffix:</p>
+<pre class="literal-block">
+$ ls demo-log
+tlm-18ef-d2c8-f387-ec7c.seg
+tlm-18ef-d2c8-f388-ea80.seg
+tlm-18ef-d2c8-f389-84cf.seg
+</pre>
+<p>The IDs, and the times below, will be yours.</p>
+</li>
+<li><p class="first">Read the log, naming its directory, prefix and suffix:</p>
+<pre class="literal-block">
+tcslog-dump demo-log tlm- .seg
+</pre>
+<p>It prints one line for each record: the payload, in hexadecimal, then
+its length, when it was written and its record count:</p>
+<pre class="literal-block">
+74 65 6d 70 3d 32 31 43 (8 bytes, ts=2026-12-10T07:08:56.865218731Z, rc=1)
+74 65 6d 70 3d 32 32 43 (8 bytes, ts=2026-12-10T07:08:56.865228698Z, rc=2)
+...
+</pre>
+</li>
+<li><p class="first">These payloads are text, so show them as text:</p>
+<pre class="literal-block">
+tcslog-dump demo-log tlm- .seg --text
+</pre>
+<pre class="literal-block">
+temp=21C (8 bytes, ts=2026-12-10T07:08:56.865218731Z, rc=1)
+temp=22C (8 bytes, ts=2026-12-10T07:08:56.865228698Z, rc=2)
+...
+</pre>
+</li>
+<li><p class="first">Add <tt class="docutils literal"><span class="pre">--verbose</span></tt> to see each segment file's header before its
+records, and totals at the end:</p>
+<pre class="literal-block">
+tcslog-dump demo-log tlm- .seg --text --verbose
+</pre>
+<pre class="literal-block">
+=== segment file: tlm-18ef-d2c8-f387-ec7c.seg ===
+    segment_id: 18ef-d2c8-f387-ec7c
+    session_id: 18ef-d2c8-f387-ec7c
+    max_size:   181
+    remaining:  0
+    format:     VariableTsRc
+    sequence:   0
+    temp=21C (8 bytes, ts=2026-12-10T07:08:56.865218731Z, rc=1)
+    ...
+read 10 message(s) across 3 file(s)
+</pre>
+</li>
+<li><p class="first">Look at one file's header on its own:</p>
+<pre class="literal-block">
+tcslog-dumphdr demo-log/tlm-18ef-d2c8-f387-ec7c.seg
+</pre>
+<pre class="literal-block">
+segment_id=2026-12-10T07:08:56.865180796Z, session_id=2026-12-10T07:08:56.865180796Z, max_size=181, remaining=0, format=VariableTsRc, sequence=0
+</pre>
+</li>
+</ol>
+<p>If a step goes wrong, see <a class="reference internal" href="#troubleshooting">Troubleshooting</a>.</p>
+</div>
+<div class="section" id="tcslog-dump">
+<h1><a class="toc-backref" href="#toc-entry-7">tcslog-dump</a></h1>
+<div class="section" id="synopsis">
+<h2><a class="toc-backref" href="#toc-entry-8">Synopsis</a></h2>
+<pre class="literal-block">
+tcslog-dump [OPTIONS] &lt;dir&gt; &lt;prefix&gt; &lt;suffix&gt;
+</pre>
+</div>
+<div class="section" id="description">
+<h2><a class="toc-backref" href="#toc-entry-9">Description</a></h2>
+<p>Reads the log whose segment files are in <tt class="docutils literal">&lt;dir&gt;</tt>, named
+<tt class="docutils literal"><span class="pre">&lt;prefix&gt;&lt;id&gt;&lt;suffix&gt;</span></tt>, in the order they were written, and prints
+each record it recovers. Without options it prints one line per record
+and nothing else, which is what to pipe into something else:</p>
+<pre class="literal-block">
+&lt;payload&gt; (&lt;n&gt; bytes, ts=&lt;time written&gt;, rc=&lt;record count&gt;)
+</pre>
+<p>A payload prints as hexadecimal: two lower-case digits a byte, separated
+by one space. That rendering assumes nothing: telemetry is bytes, and
+most of it -- a fixed-format record of counters and flags -- says nothing
+shown as characters. <tt class="docutils literal"><span class="pre">--text</span></tt> shows it as text instead.</p>
+</div>
+<div class="section" id="options">
+<h2><a class="toc-backref" href="#toc-entry-10">Options</a></h2>
+<dl class="docutils">
+<dt><tt class="docutils literal"><span class="pre">-v</span></tt>, <tt class="docutils literal"><span class="pre">--verbose</span></tt></dt>
+<dd>Also print a block for every segment file the read passed through, a
+notice wherever telemetry was lost or a record did not fit, a marker
+at each session boundary, and totals at the end.</dd>
+<dt><tt class="docutils literal"><span class="pre">-t</span></tt>, <tt class="docutils literal"><span class="pre">--text</span></tt></dt>
+<dd>Display payloads as ASCII. A printable character prints as itself,
+and everything else as an escape: <tt class="docutils literal">\n</tt>, <tt class="docutils literal">\r</tt>, <tt class="docutils literal">\t</tt>, <tt class="docutils literal">\\</tt> or
+<tt class="docutils literal">\xNN</tt>. So no byte of telemetry can move the cursor, start an
+escape sequence that swallows what follows, or break one record
+across two lines, and the escape says which byte was there.</dd>
+<dt><tt class="docutils literal"><span class="pre">--rec-size</span> &lt;bytes&gt;</tt></dt>
+<dd>The largest payload read without truncation, at least 1; 65536
+(64 KiB) unless given, the size tcslog's own record iterator reads
+into. A record with a longer payload prints cut short and marked,
+and <tt class="docutils literal"><span class="pre">--verbose</span></tt> says how many of its bytes were captured. The data
+header is read separately and does not count.</dd>
+<dt><tt class="docutils literal"><span class="pre">-h</span></tt>, <tt class="docutils literal"><span class="pre">--help</span></tt></dt>
+<dd>Print the options on standard output and exit 0, so that the help can
+be piped.</dd>
+<dt><tt class="docutils literal"><span class="pre">-V</span></tt>, <tt class="docutils literal"><span class="pre">--version</span></tt></dt>
+<dd>Print the version, as <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>, the same way.</dd>
+</dl>
+</div>
+<div class="section" id="exit-status">
+<h2><a class="toc-backref" href="#toc-entry-11">Exit status</a></h2>
+<dl class="docutils">
+<dt>0</dt>
+<dd>The log was read to its end. Losses it found are reported, not
+failures.</dd>
+<dt>1</dt>
+<dd>The log couldn't be read: no such directory, no segment files with
+that prefix and suffix, or a read failed. A message on standard
+error says which.</dd>
+<dt>2</dt>
+<dd>The command line was wrong. The complaint and the help go to
+standard error, leaving standard output carrying nothing but what
+was asked for.</dd>
+</dl>
+</div>
+<div class="section" id="examples">
+<h2><a class="toc-backref" href="#toc-entry-12">Examples</a></h2>
+<pre class="literal-block">
+tcslog-dump /var/telemetry tlm- .seg                  # every record
+tcslog-dump /var/telemetry tlm- .seg --text --verbose # with headers
+tcslog-dump /var/telemetry tlm- .seg --rec-size 1024  # cut at 1 KiB
+</pre>
+</div>
+</div>
+<div class="section" id="tcslog-dumphdr">
+<h1><a class="toc-backref" href="#toc-entry-13">tcslog-dumphdr</a></h1>
+<div class="section" id="synopsis-1">
+<h2><a class="toc-backref" href="#toc-entry-14">Synopsis</a></h2>
+<pre class="literal-block">
+tcslog-dumphdr &lt;file&gt;
+tcslog-dumphdr &lt; &lt;file&gt;
+</pre>
+</div>
+<div class="section" id="description-1">
+<h2><a class="toc-backref" href="#toc-entry-15">Description</a></h2>
+<p>Prints one segment file's header on a single line: its segment ID and
+session ID, as the times they were made, its size, the bytes it had left
+unwritten, its record format and its sequence number in the session. It
+reads the file named on its command line, or standard input when none is
+named, and never consults the file's name: that is what makes it useful
+for a file that has been renamed or copied out of its log, the case in
+which the name can't be trusted. It reads only the header, so the
+standard-input form works on a pipe whose writer is still running.</p>
+</div>
+<div class="section" id="options-1">
+<h2><a class="toc-backref" href="#toc-entry-16">Options</a></h2>
+<dl class="docutils">
+<dt><tt class="docutils literal"><span class="pre">-h</span></tt>, <tt class="docutils literal"><span class="pre">--help</span></tt></dt>
+<dd>Print the usage on standard output and exit 0.</dd>
+<dt><tt class="docutils literal"><span class="pre">-V</span></tt>, <tt class="docutils literal"><span class="pre">--version</span></tt></dt>
+<dd>Print the version, as <tt class="docutils literal"><span class="pre">tcslog-tools</span> 0.3.1</tt>, and exit 0.</dd>
+</dl>
+</div>
+<div class="section" id="exit-status-1">
+<h2><a class="toc-backref" href="#toc-entry-17">Exit status</a></h2>
+<dl class="docutils">
+<dt>0</dt>
+<dd>The header was printed.</dd>
+<dt>1</dt>
+<dd>The file couldn't be read, or doesn't start with a segment file
+header. A message on standard error says which.</dd>
+<dt>2</dt>
+<dd>The command line was wrong.</dd>
+</dl>
+</div>
+<div class="section" id="examples-1">
+<h2><a class="toc-backref" href="#toc-entry-18">Examples</a></h2>
+<pre class="literal-block">
+tcslog-dumphdr /var/telemetry/tlm-18d9-eafc-543b-c443.seg
+tcslog-dumphdr &lt; /var/telemetry/tlm-18d9-eafc-543b-c443.seg
+</pre>
+</div>
+</div>
+<div class="section" id="troubleshooting">
+<h1><a class="toc-backref" href="#toc-entry-19">Troubleshooting</a></h1>
+<p>Each entry starts with what you see.</p>
+<dl class="docutils">
+<dt><tt class="docutils literal">Unable to locate package <span class="pre">tcslog-tools_0.3.1-1_amd64.deb</span></tt></dt>
+<dd><tt class="docutils literal">apt</tt> was given the file's name without a path. Give the path:
+<tt class="docutils literal">sudo apt install <span class="pre">./tcslog-tools_0.3.1-1_amd64.deb</span></tt>.</dd>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dump:</span> command not found</tt></dt>
+<dd>The shell was started before the package was installed, so
+<tt class="docutils literal">/opt/tcs/bin</tt> isn't on its <tt class="docutils literal">PATH</tt>: log out and in again, or run
+<tt class="docutils literal">. <span class="pre">/etc/profile.d/tcslog-tools.sh</span></tt>. Under <tt class="docutils literal">sudo</tt> or cron, link the
+tools as <a class="reference internal" href="#where-the-package-puts-things">Where the package puts things</a> says. Installed with cargo,
+<tt class="docutils literal"><span class="pre">~/.cargo/bin</span></tt> must be on <tt class="docutils literal">PATH</tt>.</dd>
+<dt><tt class="docutils literal">Error: InvalidPathname</tt></dt>
+<dd>There is no directory of that name. Check the first argument.</dd>
+<dt><tt class="docutils literal">Error: NoSegmentFiles</tt></dt>
+<dd>The directory holds no file named with that prefix and suffix. Check
+the second and third arguments against the files' names: in
+<tt class="docutils literal"><span class="pre">tlm-18ef-d2c8-f387-ec7c.seg</span></tt> the prefix is <tt class="docutils literal">tlm-</tt> and the
+suffix <tt class="docutils literal">.seg</tt>, each with its punctuation.</dd>
+<dt><tt class="docutils literal">Error: <span class="pre">IoError(...</span> PermissionDenied <span class="pre">...)</span></tt></dt>
+<dd>You can't read the directory or a file in it. Run as a user who can.</dd>
+<dt><tt class="docutils literal">read 0 message(s) across 0 file(s)</tt>, with <tt class="docutils literal"><span class="pre">--verbose</span></tt></dt>
+<dd>Files matched the prefix and suffix, but none is a segment file of a
+log. Check that the directory is the log's, and the names its writer
+gave.</dd>
+<dt><tt class="docutils literal">error: the following required arguments were not provided</tt></dt>
+<dd><tt class="docutils literal"><span class="pre">tcslog-dump</span></tt> takes all three of the directory, the prefix and the
+suffix, in that order.</dd>
+<dt><tt class="docutils literal">(payload larger than <span class="pre">4-byte</span> buffer; 4 bytes captured, remainder discarded)</tt></dt>
+<dd>A record was longer than <tt class="docutils literal"><span class="pre">--rec-size</span></tt>. Give a larger size.</dd>
+<dt><tt class="docutils literal"><span class="pre">tcslog-dumphdr:</span> &lt;file&gt;: not a tcslog segment file header</tt></dt>
+<dd>The file isn't a segment file, or is in a format this release of the
+library doesn't read: see <a class="reference internal" href="#introduction">Introduction</a> for the formats it reads.</dd>
+<dt><tt class="docutils literal">ModuleNotFoundError: No module named 'tcslog'</tt>, running <tt class="docutils literal"><span class="pre">make-log.py</span></tt></dt>
+<dd>The <tt class="docutils literal">tcslog</tt> library's Python package isn't installed, or the shell
+was started before it was. Install the <tt class="docutils literal">tcslog</tt> package, then log
+out and in again.</dd>
+</dl>
+</div>
+<div class="section" id="building-from-the-source">
+<h1><a class="toc-backref" href="#toc-entry-20">Building from the Source</a></h1>
+<p>Build the tools yourself to work on them, or where no package serves.</p>
+<div class="section" id="requirements">
+<h2><a class="toc-backref" href="#toc-entry-21">Requirements</a></h2>
+<ul class="simple">
+<li>A Rust toolchain with <tt class="docutils literal">clippy</tt> and <tt class="docutils literal">rustfmt</tt>: the newest stable,
+which <tt class="docutils literal"><span class="pre">rust-toolchain.toml</span></tt> asks rustup for and <tt class="docutils literal">make check</tt> holds
+it to, through tcs-helpers' <tt class="docutils literal"><span class="pre">rust-current</span></tt> -- run
+<tt class="docutils literal">rustup update stable</tt> where it says a newer one is out. The code
+itself needs 1.75 or later, which CI checks.</li>
+<li><tt class="docutils literal">rst2html</tt> (<tt class="docutils literal"><span class="pre">python3-docutils</span></tt>), for the manual's page, which
+<tt class="docutils literal">make docs</tt>, <tt class="docutils literal">make <span class="pre">install-files</span></tt> and the packages make.</li>
+<li>Python 3.11 or later, for <tt class="docutils literal">make check</tt>'s name check, and for
+installing and packaging.</li>
+<li>To package: <tt class="docutils literal"><span class="pre">dpkg-dev</span></tt>, and <tt class="docutils literal">rpm</tt> for the RPM.</li>
+<li>A checkout of tcs-helpers, the packaging scripts and make rules the TCS
+projects share, beside this one. It is used where it is, never
+installed; <tt class="docutils literal"><span class="pre">TCS_HELPERS=&lt;path&gt;</span></tt> names a checkout somewhere else, and
+<tt class="docutils literal">make <span class="pre">tcs-helpers</span></tt> checks that it is there and new enough.</li>
+</ul>
+<p>tcslog's <tt class="docutils literal">make <span class="pre">install-tools</span></tt>, run in a checkout of tcslog, installs
+all but the checkout; this repository has no script of its own. The
+<tt class="docutils literal">tcslog</tt> library itself comes from crates.io, so no checkout of it is
+needed.</p>
+</div>
+<div class="section" id="building-and-testing">
+<h2><a class="toc-backref" href="#toc-entry-22">Building and testing</a></h2>
 <pre class="literal-block">
 git clone https://github.com/vomlehn/tcs-helpers.git
 git clone https://github.com/vomlehn/tcslog-tools.git
-make -C tcslog-tools install
+cd tcslog-tools
+cargo build       # both tools, into target/debug
+make test         # their tests: cargo test
+make check        # cargo check, clippy, rustfmt, and the name check
+make docs         # docs/tcslog-tools.html, from docs/tcslog-tools.rst
+make release      # test, then build optimised into target/release
 </pre>
-<p>tcs-helpers is used where it is checked out, never installed.
-<tt class="docutils literal"><span class="pre">TCS_HELPERS=&lt;path&gt;</span></tt> names a checkout elsewhere, and <tt class="docutils literal">make
-<span class="pre">tcs-helpers</span></tt> checks that it is there and new enough, which installing
-and packaging do first.</p>
-<p><tt class="docutils literal">make install</tt> builds both packages, described below, as you, and
-then installs the one this system takes with its own installer: the
-.deb with <tt class="docutils literal"><span class="pre">apt-get</span></tt> on Debian and Ubuntu, the RPM with <tt class="docutils literal">dnf</tt>, or
-<tt class="docutils literal">yum</tt> where there is no dnf, on Fedora and Red Hat's, and with
-<tt class="docutils literal">zypper</tt> on SUSE's, each of which installs what the package depends
-on too. Only the installer runs as root, under <tt class="docutils literal">sudo</tt>, which asks for
-your password then; <tt class="docutils literal"><span class="pre">SUDO=&lt;command&gt;</span></tt> names another, and nothing is
-used when make runs as root. <tt class="docutils literal">make uninstall</tt> removes the package with
-the same installer:</p>
+<p>Each ends without an error when all is well. <tt class="docutils literal">make help</tt> lists every
+target; plain <tt class="docutils literal">make</tt> prints it.</p>
+</div>
+<div class="section" id="installing-what-you-built">
+<h2><a class="toc-backref" href="#toc-entry-23">Installing what you built</a></h2>
+<p><tt class="docutils literal">make install</tt> builds both packages, as you, and then installs the one
+this system takes with its own installer: the .deb with <tt class="docutils literal"><span class="pre">apt-get</span></tt> on
+Debian and Ubuntu, the RPM with <tt class="docutils literal">dnf</tt>, or <tt class="docutils literal">yum</tt> where there is no
+dnf, on Fedora and Red Hat's, and with <tt class="docutils literal">zypper</tt> on SUSE's, each of
+which installs what the package depends on too. Only the installer runs
+as root, under <tt class="docutils literal">sudo</tt>; <tt class="docutils literal"><span class="pre">SUDO=&lt;command&gt;</span></tt> names another, and nothing is
+used when make runs as root:</p>
 <pre class="literal-block">
 make install                # build the packages, install this system's
 make install DRY_RUN=1      # show what install would do; change nothing
 make uninstall              # remove the package
 make uninstall DRY_RUN=1    # show what uninstall would do
 </pre>
-<p><tt class="docutils literal">DRY_RUN=1</tt> runs the installer's own mode for showing what it would
-do -- <tt class="docutils literal"><span class="pre">apt-get</span> <span class="pre">-s</span></tt>, <tt class="docutils literal">dnf <span class="pre">--assumeno</span></tt>, <tt class="docutils literal">zypper <span class="pre">--dry-run</span></tt> -- without
-sudo, so that nothing is installed or removed. Which system this is
-comes from the <tt class="docutils literal">ID</tt> and <tt class="docutils literal">ID_LIKE</tt> of <tt class="docutils literal"><span class="pre">/etc/os-release</span></tt>, not from
-which tools are present, since a Debian system may have <tt class="docutils literal">rpm</tt> too. On
-a system it does not know, <tt class="docutils literal">make install</tt> stops and says so; there,
-or to install the other kind, <tt class="docutils literal">PACKAGE_FORMAT=deb</tt> or
+<p><tt class="docutils literal">DRY_RUN=1</tt> runs the installer's own mode for showing what it would do
+-- <tt class="docutils literal"><span class="pre">apt-get</span> <span class="pre">-s</span></tt>, <tt class="docutils literal">dnf <span class="pre">--assumeno</span></tt>, <tt class="docutils literal">zypper <span class="pre">--dry-run</span></tt> -- without
+<tt class="docutils literal">sudo</tt>. Which system this is comes from the <tt class="docutils literal">ID</tt> and <tt class="docutils literal">ID_LIKE</tt> of
+<tt class="docutils literal"><span class="pre">/etc/os-release</span></tt>. On a system it does not know, <tt class="docutils literal">make install</tt>
+stops and says so; there, <tt class="docutils literal">PACKAGE_FORMAT=deb</tt> or
 <tt class="docutils literal">PACKAGE_FORMAT=rpm</tt> chooses the kind and <tt class="docutils literal"><span class="pre">INSTALLER=&lt;command&gt;</span></tt> the
 installer, one of <tt class="docutils literal"><span class="pre">apt-get</span></tt>, <tt class="docutils literal">apt</tt>, <tt class="docutils literal">dpkg</tt>, <tt class="docutils literal">dnf</tt>, <tt class="docutils literal">yum</tt>,
-<tt class="docutils literal">zypper</tt> and <tt class="docutils literal">rpm</tt>. If the kind the system takes was not built,
-because <tt class="docutils literal"><span class="pre">dpkg-deb</span></tt> or <tt class="docutils literal">rpmbuild</tt> is missing, it stops, saying which
-to install.</p>
-<p>That puts both tools in <tt class="docutils literal">/opt/tcs/bin</tt>, the tree the TCS packages
-share under FHS 3.0's <tt class="docutils literal"><span class="pre">/opt/&lt;package&gt;</span></tt>, and this manual, the README,
-the licences and the changelog in <tt class="docutils literal"><span class="pre">/opt/tcs/share/doc/tcslog-tools</span></tt>.
-The library is linked in, so neither tool needs <tt class="docutils literal">tcslog</tt> installed to
-run.</p>
+<tt class="docutils literal">zypper</tt> and <tt class="docutils literal">rpm</tt>. After <tt class="docutils literal">make install</tt>, <tt class="docutils literal">sudo make links</tt> and
+<tt class="docutils literal">sudo make unlinks</tt> run <tt class="docutils literal"><span class="pre">tcslog-tools-links</span></tt>, with <tt class="docutils literal">LINKDIR</tt>
+naming the directory.</p>
 <p><tt class="docutils literal">make <span class="pre">install-files</span></tt> copies the same files into place without a
-package, which is what <tt class="docutils literal">make install</tt> once did, for development and
-for building the packages. <tt class="docutils literal">PREFIX</tt> chooses
-somewhere else, <tt class="docutils literal">DESTDIR</tt> stages the install, and <tt class="docutils literal">make
-<span class="pre">uninstall-files</span></tt> removes it again, honouring the same variables.
-<tt class="docutils literal">make install</tt> takes neither, and stops if given one:</p>
+package, for development. <tt class="docutils literal">PREFIX</tt> chooses somewhere else, <tt class="docutils literal">DESTDIR</tt>
+stages the install, and <tt class="docutils literal">make <span class="pre">uninstall-files</span></tt> removes it again,
+honouring the same variables; <tt class="docutils literal">make install</tt> takes neither, and stops
+if given one:</p>
 <pre class="literal-block">
 sudo make install-files             # under /opt/tcs, nothing in /etc
+sudo make install-files HOOKS=1     # with /etc/profile.d/tcslog-tools.sh
 make install-files PREFIX=$HOME     # into $HOME/bin
 make install-files DESTDIR=/tmp/stage
 make uninstall-files PREFIX=$HOME
 </pre>
-<p><tt class="docutils literal">HOOKS=1</tt> also has <tt class="docutils literal"><span class="pre">install-files</span></tt> install
-<tt class="docutils literal"><span class="pre">/etc/profile.d/tcslog-tools.sh</span></tt>, which adds <tt class="docutils literal">/opt/tcs/bin</tt> to a
-login shell's <tt class="docutils literal">PATH</tt> unless it is there already, and which the
-packages always have. It is left out unless asked for, so that a copy
-touches nothing in <tt class="docutils literal">/etc</tt> its installer did not mean it to, and it
-needs the default <tt class="docutils literal">PREFIX</tt>, since it names <tt class="docutils literal">/opt/tcs</tt>. Cargo
-installs from a checkout as well, with <tt class="docutils literal">cargo install <span class="pre">--locked</span> <span class="pre">--path</span> .
-<span class="pre">--root</span> /opt/tcs</tt>, but leaves its own record of what it installed,
-<tt class="docutils literal">.crates.toml</tt> and <tt class="docutils literal">.crates2.json</tt>, in that root.</p>
+<p><tt class="docutils literal">HOOKS=1</tt> needs the default <tt class="docutils literal">PREFIX</tt>, since the file it installs names
+<tt class="docutils literal">/opt/tcs</tt>. <tt class="docutils literal">cargo install <span class="pre">--locked</span> <span class="pre">--path</span> . <span class="pre">--root</span> /opt/tcs</tt> also
+installs from a checkout, but leaves cargo's own record of what it
+installed, <tt class="docutils literal">.crates.toml</tt> and <tt class="docutils literal">.crates2.json</tt>, in that root, which is
+why <tt class="docutils literal">make <span class="pre">install-files</span></tt> doesn't use it.</p>
 <p>Under <tt class="docutils literal">STRIP=1</tt>, the default, <tt class="docutils literal"><span class="pre">install-files</span></tt>, and so the packages,
 strip both binaries with <tt class="docutils literal">strip <span class="pre">--strip-unneeded</span></tt>, which takes about a
 quarter off each; <tt class="docutils literal">STRIP=0</tt> keeps them as cargo built them, for a
 debugger.</p>
-<p>Login shells find <tt class="docutils literal">/opt/tcs/bin</tt> through
-<tt class="docutils literal"><span class="pre">/etc/profile.d/tcslog-tools.sh</span></tt>, but sudo, cron and other minimal
-environments do not read it, and so do not find the programs. To make
-them available everywhere, link them into <tt class="docutils literal">/usr/local/bin</tt>, which is
-on every one of those paths, sudo's <tt class="docutils literal">secure_path</tt> included:</p>
-<pre class="literal-block">
-sudo /opt/tcs/sbin/tcslog-tools-links            # link them
-sudo /opt/tcs/sbin/tcslog-tools-links --remove   # undo it
-</pre>
-<p><tt class="docutils literal"><span class="pre">--dir</span></tt> names another directory, such as <tt class="docutils literal">/opt/bin</tt>. It links only
-this package's own programs, written into it when it was installed, so
-it never touches another TCS package's; it leaves anything already in
-the way alone, says so, and exits 1 once it has linked the rest. It is
-never run for you: removing the package removes its links, from
-<tt class="docutils literal">/usr/local/bin</tt> and <tt class="docutils literal">/opt/bin</tt>, but installing it makes none, the
-choice being the administrator's. After <tt class="docutils literal">make install</tt>, <tt class="docutils literal">sudo make
-links</tt> and <tt class="docutils literal">sudo make unlinks</tt> do the same, with <tt class="docutils literal">LINKDIR</tt> naming
-the directory.</p>
-<p>The packages. <tt class="docutils literal">make deb</tt> and <tt class="docutils literal">make rpm</tt> build one in
-<tt class="docutils literal">build/packages</tt>, <tt class="docutils literal"><span class="pre">tcslog-tools_&lt;version&gt;-1_&lt;arch&gt;.deb</span></tt> and
+</div>
+<div class="section" id="packages">
+<h2><a class="toc-backref" href="#toc-entry-24">Packages</a></h2>
+<p><tt class="docutils literal">make deb</tt> and <tt class="docutils literal">make rpm</tt> build one each in <tt class="docutils literal">build/packages</tt>,
+<tt class="docutils literal"><span class="pre">tcslog-tools_&lt;version&gt;-1_&lt;arch&gt;.deb</span></tt> and
 <tt class="docutils literal"><span class="pre">tcslog-tools-&lt;version&gt;-1.&lt;arch&gt;.rpm</span></tt>, and <tt class="docutils literal">make packages</tt> builds
 both, from one install into <tt class="docutils literal"><span class="pre">build/stage/tcslog-tools</span></tt> (<tt class="docutils literal">make
-stage</tt>) with the hook and stripped as above, so the two hold the same
-files; the RPM is kept from stripping on its own. The <tt class="docutils literal">1</tt> is the
-package's release, for a package rebuilt from the same source, which
-<tt class="docutils literal">DEB_REVISION</tt> sets for both. Building them needs <tt class="docutils literal">rst2html</tt> from
-docutils and <tt class="docutils literal"><span class="pre">dpkg-shlibdeps</span></tt> from dpkg-dev; <tt class="docutils literal">make rpm</tt> needs
-<tt class="docutils literal">rpmbuild</tt>, which Debian has as <tt class="docutils literal">sudo apt install rpm</tt>, and where it
-is missing says so and builds nothing, without failing, as <tt class="docutils literal">make deb</tt>
-does without <tt class="docutils literal"><span class="pre">dpkg-deb</span></tt>, so that <tt class="docutils literal">make packages</tt> builds what it
-can:</p>
-<pre class="literal-block">
-make -C tcslog-tools deb
-make -C tcslog-tools packages
-</pre>
+stage</tt>), so the two hold the same files; the RPM is kept from stripping
+on its own. The <tt class="docutils literal">1</tt> is the package's release, for a package rebuilt
+from the same source, which <tt class="docutils literal">DEB_REVISION</tt> sets for both. <tt class="docutils literal">make rpm</tt>
+needs <tt class="docutils literal">rpmbuild</tt>, which Debian has as <tt class="docutils literal">sudo apt install rpm</tt>; where
+it is missing it says so and builds nothing, without failing, as <tt class="docutils literal">make
+deb</tt> does without <tt class="docutils literal"><span class="pre">dpkg-deb</span></tt>, so that <tt class="docutils literal">make packages</tt> builds what it
+can. <tt class="docutils literal">make <span class="pre">portable-packages</span></tt> builds them in a Podman container on
+Ubuntu 22.04, so that they install on systems as old as that.</p>
 <p>The .deb also carries what Debian expects of every package, outside
 <tt class="docutils literal">/opt/tcs</tt> as the hook is: <tt class="docutils literal"><span class="pre">/usr/share/doc/tcslog-tools/copyright</span></tt>,
 in Debian's machine-readable format, and <tt class="docutils literal">changelog.Debian.gz</tt>, both
@@ -568,85 +871,29 @@ and says why: for lintian in
 <tt class="docutils literal"><span class="pre">packaging/deb/tcslog-tools/lintian-overrides</span></tt>, which the .deb
 carries, and for rpmlint in <tt class="docutils literal">packaging/rpm/rpmlint.toml</tt>, which is not
 shipped.</p>
-<p><tt class="docutils literal">cargo publish</tt> substitutes the registry version for the path
-dependency, so a release does not depend on the side-by-side layout.</p>
+</div>
+<div class="section" id="releasing">
+<h2><a class="toc-backref" href="#toc-entry-25">Releasing</a></h2>
+<p><tt class="docutils literal">make <span class="pre">publish-release</span></tt> builds the packages and publishes them as a
+GitHub release, with <tt class="docutils literal">gh</tt>; <tt class="docutils literal"><span class="pre">bin/make-releases</span></tt>, with <tt class="docutils literal">gh</tt> too,
+gives each tag already pushed its GitHub release and notes. <tt class="docutils literal">cargo
+publish</tt> substitutes the registry version for the <tt class="docutils literal">tcslog</tt>
+dependency, so a release doesn't depend on how checkouts are laid out.</p>
+</div>
+<div class="section" id="used-by-tcslog-s-tests">
+<h2><a class="toc-backref" href="#toc-entry-26">Used by tcslog's tests</a></h2>
 <p>The <tt class="docutils literal">tcslog</tt> repository's error-recovery suite drives both tools, and
 its <tt class="docutils literal"><span class="pre">bin/tcslog-tool</span></tt> is what finds them: it expects
 <tt class="docutils literal"><span class="pre">../tcslog-tools</span></tt> beside that repository, and <tt class="docutils literal">TCSLOG_TOOLS</tt> points
-it somewhere else.</p>
-</div>
-</div>
-<div class="section" id="reading-a-whole-log-tcslog-dump">
-<h1><a class="toc-backref" href="#toc-entry-5">Reading a whole log: tcslog-dump</a></h1>
-<p>Run it on a log by naming the directory, prefix, and suffix, in that
-order:</p>
-<pre class="literal-block">
-tcslog-dump /var/telemetry tlm- .seg
-</pre>
-<p>Without options it prints one line per record and nothing else, which is
-what to pipe into something else. The options are:</p>
-<dl class="docutils">
-<dt><tt class="docutils literal"><span class="pre">-v</span></tt>, <tt class="docutils literal"><span class="pre">--verbose</span></tt></dt>
-<dd>Also print a block for every segment file the read passed through,
-a notice wherever telemetry was lost or a record did not fit, a
-marker at each session boundary, and totals at the end.</dd>
-<dt><tt class="docutils literal"><span class="pre">-t</span></tt>, <tt class="docutils literal"><span class="pre">--text</span></tt></dt>
-<dd><p class="first">Display payloads as ASCII. A printable character prints as itself,
-and everything else prints as an escape -- <tt class="docutils literal">\n</tt>, <tt class="docutils literal">\r</tt>, <tt class="docutils literal">\t</tt>,
-<tt class="docutils literal">\\</tt>, or <tt class="docutils literal">\xNN</tt>. Telemetry is not required to be text, and a
-payload that is not can carry a byte that moves the cursor, starts
-an escape sequence that swallows whatever is printed after it, or
-ends the line in the middle of a record. Escaping also says which
-byte was there, which a replacement character would not.</p>
-<p class="last">Without the flag a payload prints as hexadecimal: two lower-case
-digits for each byte, separated by one space. That is the rendering
-that assumes nothing. Telemetry is bytes, and most of it is not text
-at all -- a fixed-format record is counters and flags, which say
-nothing when shown as characters -- so the default shows the bytes
-and leaves reading them as text to the flag.</p>
-</dd>
-<dt><tt class="docutils literal"><span class="pre">--rec-size</span> &lt;bytes&gt;</tt></dt>
-<dd>The largest payload, in bytes, read without truncation: an unsigned
-integer of at least 1, and 65536 (64 KiB) unless given, the size
-tcslog's own record iterator reads into. A record with a longer
-payload prints cut short and marked as such, and <tt class="docutils literal"><span class="pre">--verbose</span></tt> says
-how many of its bytes were captured. The data header is read
-separately and does not count toward the size.</dd>
-<dt><tt class="docutils literal"><span class="pre">-h</span></tt>, <tt class="docutils literal"><span class="pre">--help</span></tt></dt>
-<dd>Print the options on standard output and exit with status 0, so that
-the help can be piped. <tt class="docutils literal"><span class="pre">--version</span></tt> does the same. A usage error
-puts both the complaint and the help on standard error and exits
-with status 2, which leaves standard output carrying nothing but
-what was asked for.</dd>
-</dl>
-<p>From a checkout of the <tt class="docutils literal">tcslog</tt> repository, without installing:</p>
-<pre class="literal-block">
-./bin/tcslog-tool tcslog-dump /var/telemetry tlm- .seg --verbose
-</pre>
-<p>The three positional arguments are the same three the library's
-<tt class="docutils literal">sample</tt> example takes, so a log written by the example is read back
-by <tt class="docutils literal"><span class="pre">tcslog-dump</span></tt>:</p>
+it somewhere else. From a checkout of <tt class="docutils literal">tcslog</tt>, without installing:</p>
 <pre class="literal-block">
 cargo run --example sample -- /tmp/demo demo- .seg --verbose
 ./bin/tcslog-tool tcslog-dump /tmp/demo demo- .seg --verbose
 </pre>
 </div>
-<div class="section" id="examining-one-segment-file-tcslog-dumphdr">
-<h1><a class="toc-backref" href="#toc-entry-6">Examining one segment file: tcslog-dumphdr</a></h1>
-<p><tt class="docutils literal"><span class="pre">tcslog-dumphdr</span></tt> prints one segment file's header on a single line:</p>
-<pre class="literal-block">
-tcslog-dumphdr /var/telemetry/tlm-18d9-eafc-543b-c443.seg
-tcslog-dumphdr &lt; /var/telemetry/tlm-18d9-eafc-543b-c443.seg
-</pre>
-<p>It reads the file named on its command line, or standard input when none
-is named, and never consults the file's name. That is what makes it
-useful for a file that has been renamed or copied out of its log, which
-is exactly the case in which the name cannot be trusted. It reads only
-the header, so the standard input form works on a pipe whose writer is
-still running. A read failure exits 1 and a usage error exits 2.</p>
 </div>
 <div class="section" id="see-also">
-<h1><a class="toc-backref" href="#toc-entry-7">See Also</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-27">See Also</a></h1>
 <dl class="docutils">
 <dt><a class="reference external" href="https://vomlehn.github.io/tcslog/docs/manual.html">Tcslog manual</a></dt>
 <dd>Tcslog is flight software that stores telemetry on board a vehicle that
