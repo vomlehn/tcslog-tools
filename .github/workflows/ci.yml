@@ -37,6 +37,11 @@ jobs:
       - name: make test
         working-directory: tcslog-tools
         run: make test
+      # The package installed into its stage, as packaging does, and its
+      # installation check run on the tools installed there.
+      - name: make check-stage
+        working-directory: tcslog-tools
+        run: make check-stage
 
   msrv:
     name: Rust 1.75, the declared rust-version

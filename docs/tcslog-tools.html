@@ -372,36 +372,37 @@ ul.auto-toc {
 <li><a class="reference internal" href="#from-the-packages" id="toc-entry-3">From the packages</a></li>
 <li><a class="reference internal" href="#with-cargo" id="toc-entry-4">With cargo</a></li>
 <li><a class="reference internal" href="#where-the-package-puts-things" id="toc-entry-5">Where the package puts things</a></li>
+<li><a class="reference internal" href="#checking-the-installation" id="toc-entry-6">Checking the installation</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#getting-started" id="toc-entry-6">Getting Started</a></li>
-<li><a class="reference internal" href="#tcslog-dump" id="toc-entry-7">tcslog-dump</a><ul>
-<li><a class="reference internal" href="#synopsis" id="toc-entry-8">Synopsis</a></li>
-<li><a class="reference internal" href="#description" id="toc-entry-9">Description</a></li>
-<li><a class="reference internal" href="#options" id="toc-entry-10">Options</a></li>
-<li><a class="reference internal" href="#exit-status" id="toc-entry-11">Exit status</a></li>
-<li><a class="reference internal" href="#examples" id="toc-entry-12">Examples</a></li>
+<li><a class="reference internal" href="#getting-started" id="toc-entry-7">Getting Started</a></li>
+<li><a class="reference internal" href="#tcslog-dump" id="toc-entry-8">tcslog-dump</a><ul>
+<li><a class="reference internal" href="#synopsis" id="toc-entry-9">Synopsis</a></li>
+<li><a class="reference internal" href="#description" id="toc-entry-10">Description</a></li>
+<li><a class="reference internal" href="#options" id="toc-entry-11">Options</a></li>
+<li><a class="reference internal" href="#exit-status" id="toc-entry-12">Exit status</a></li>
+<li><a class="reference internal" href="#examples" id="toc-entry-13">Examples</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#tcslog-dumphdr" id="toc-entry-13">tcslog-dumphdr</a><ul>
-<li><a class="reference internal" href="#synopsis-1" id="toc-entry-14">Synopsis</a></li>
-<li><a class="reference internal" href="#description-1" id="toc-entry-15">Description</a></li>
-<li><a class="reference internal" href="#options-1" id="toc-entry-16">Options</a></li>
-<li><a class="reference internal" href="#exit-status-1" id="toc-entry-17">Exit status</a></li>
-<li><a class="reference internal" href="#examples-1" id="toc-entry-18">Examples</a></li>
+<li><a class="reference internal" href="#tcslog-dumphdr" id="toc-entry-14">tcslog-dumphdr</a><ul>
+<li><a class="reference internal" href="#synopsis-1" id="toc-entry-15">Synopsis</a></li>
+<li><a class="reference internal" href="#description-1" id="toc-entry-16">Description</a></li>
+<li><a class="reference internal" href="#options-1" id="toc-entry-17">Options</a></li>
+<li><a class="reference internal" href="#exit-status-1" id="toc-entry-18">Exit status</a></li>
+<li><a class="reference internal" href="#examples-1" id="toc-entry-19">Examples</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#troubleshooting" id="toc-entry-19">Troubleshooting</a></li>
-<li><a class="reference internal" href="#building-from-the-source" id="toc-entry-20">Building from the Source</a><ul>
-<li><a class="reference internal" href="#requirements" id="toc-entry-21">Requirements</a></li>
-<li><a class="reference internal" href="#building-and-testing" id="toc-entry-22">Building and testing</a></li>
-<li><a class="reference internal" href="#installing-what-you-built" id="toc-entry-23">Installing what you built</a></li>
-<li><a class="reference internal" href="#packages" id="toc-entry-24">Packages</a></li>
-<li><a class="reference internal" href="#releasing" id="toc-entry-25">Releasing</a></li>
-<li><a class="reference internal" href="#used-by-tcslog-s-tests" id="toc-entry-26">Used by tcslog's tests</a></li>
+<li><a class="reference internal" href="#troubleshooting" id="toc-entry-20">Troubleshooting</a></li>
+<li><a class="reference internal" href="#building-from-the-source" id="toc-entry-21">Building from the Source</a><ul>
+<li><a class="reference internal" href="#requirements" id="toc-entry-22">Requirements</a></li>
+<li><a class="reference internal" href="#building-and-testing" id="toc-entry-23">Building and testing</a></li>
+<li><a class="reference internal" href="#installing-what-you-built" id="toc-entry-24">Installing what you built</a></li>
+<li><a class="reference internal" href="#packages" id="toc-entry-25">Packages</a></li>
+<li><a class="reference internal" href="#releasing" id="toc-entry-26">Releasing</a></li>
+<li><a class="reference internal" href="#used-by-tcslog-s-tests" id="toc-entry-27">Used by tcslog's tests</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#see-also" id="toc-entry-27">See Also</a></li>
+<li><a class="reference internal" href="#see-also" id="toc-entry-28">See Also</a></li>
 </ul>
 </div>
 <div class="section" id="introduction">
@@ -498,9 +499,25 @@ leaves anything already in the way alone, says so, and exits 1 once it
 has linked the rest. Installing the package makes no links; removing it
 removes them, from <tt class="docutils literal">/usr/local/bin</tt> and <tt class="docutils literal">/opt/bin</tt>.</p>
 </div>
+<div class="section" id="checking-the-installation">
+<h2><a class="toc-backref" href="#toc-entry-6">Checking the installation</a></h2>
+<p>The package installs a check of both tools, which anyone can run once
+it is installed, with no <tt class="docutils literal">sudo</tt>, network or display:</p>
+<pre class="literal-block">
+/opt/tcs/libexec/check/tcslog-tools
+</pre>
+<p>It has <tt class="docutils literal"><span class="pre">tcslog-dump</span></tt> read a small log of three files that the check
+holds, and <tt class="docutils literal"><span class="pre">tcslog-dumphdr</span></tt> read a segment header and refuse a file
+that is not one, in a temporary directory it removes. Each check prints
+a line, <tt class="docutils literal">ok: &lt;program&gt; &lt;what&gt;</tt> or <tt class="docutils literal">FAIL: &lt;program&gt; &lt;what&gt;: &lt;why&gt;</tt>
+followed by the program's last lines of output; a summary ends it. It
+exits 0 if every check passed, 1 if any failed, and 2 if a tool is
+missing. A failure usually means the package was damaged: install it
+again.</p>
+</div>
 </div>
 <div class="section" id="getting-started">
-<h1><a class="toc-backref" href="#toc-entry-6">Getting Started</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-7">Getting Started</a></h1>
 <p>This makes a small log and reads it with both tools. Making the log uses
 the Python package of the <tt class="docutils literal">tcslog</tt> library, which its own <tt class="docutils literal">tcslog</tt>
 package installs (see the <a class="reference external" href="https://vomlehn.github.io/tcslog/docs/manual.html">Tcslog manual</a>); with a log of
@@ -595,15 +612,15 @@ segment_id=2026-12-10T07:08:56.865180796Z, session_id=2026-12-10T07:08:56.865180
 <p>If a step goes wrong, see <a class="reference internal" href="#troubleshooting">Troubleshooting</a>.</p>
 </div>
 <div class="section" id="tcslog-dump">
-<h1><a class="toc-backref" href="#toc-entry-7">tcslog-dump</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-8">tcslog-dump</a></h1>
 <div class="section" id="synopsis">
-<h2><a class="toc-backref" href="#toc-entry-8">Synopsis</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-9">Synopsis</a></h2>
 <pre class="literal-block">
 tcslog-dump [OPTIONS] &lt;dir&gt; &lt;prefix&gt; &lt;suffix&gt;
 </pre>
 </div>
 <div class="section" id="description">
-<h2><a class="toc-backref" href="#toc-entry-9">Description</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-10">Description</a></h2>
 <p>Reads the log whose segment files are in <tt class="docutils literal">&lt;dir&gt;</tt>, named
 <tt class="docutils literal"><span class="pre">&lt;prefix&gt;&lt;id&gt;&lt;suffix&gt;</span></tt>, in the order they were written, and prints
 each record it recovers. Without options it prints one line per record
@@ -617,7 +634,7 @@ most of it -- a fixed-format record of counters and flags -- says nothing
 shown as characters. <tt class="docutils literal"><span class="pre">--text</span></tt> shows it as text instead.</p>
 </div>
 <div class="section" id="options">
-<h2><a class="toc-backref" href="#toc-entry-10">Options</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-11">Options</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal"><span class="pre">-v</span></tt>, <tt class="docutils literal"><span class="pre">--verbose</span></tt></dt>
 <dd>Also print a block for every segment file the read passed through, a
@@ -644,7 +661,7 @@ itself prints <tt class="docutils literal"><span class="pre">tcslog-tools</span>
 </dl>
 </div>
 <div class="section" id="exit-status">
-<h2><a class="toc-backref" href="#toc-entry-11">Exit status</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-12">Exit status</a></h2>
 <dl class="docutils">
 <dt>0</dt>
 <dd>The log was read to its end. Losses it found are reported, not
@@ -662,7 +679,7 @@ was asked for.</dd>
 </dl>
 </div>
 <div class="section" id="examples">
-<h2><a class="toc-backref" href="#toc-entry-12">Examples</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-13">Examples</a></h2>
 <pre class="literal-block">
 tcslog-dump /var/telemetry tlm- .seg                  # every record
 tcslog-dump /var/telemetry tlm- .seg --text --verbose # with headers
@@ -671,16 +688,16 @@ tcslog-dump /var/telemetry tlm- .seg --rec-size 1024  # cut at 1 KiB
 </div>
 </div>
 <div class="section" id="tcslog-dumphdr">
-<h1><a class="toc-backref" href="#toc-entry-13">tcslog-dumphdr</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-14">tcslog-dumphdr</a></h1>
 <div class="section" id="synopsis-1">
-<h2><a class="toc-backref" href="#toc-entry-14">Synopsis</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-15">Synopsis</a></h2>
 <pre class="literal-block">
 tcslog-dumphdr &lt;file&gt;
 tcslog-dumphdr &lt; &lt;file&gt;
 </pre>
 </div>
 <div class="section" id="description-1">
-<h2><a class="toc-backref" href="#toc-entry-15">Description</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-16">Description</a></h2>
 <p>Prints one segment file's header on a single line: its segment ID and
 session ID, as the times they were made, its size, the bytes it had left
 unwritten, its record format and its sequence number in the session. It
@@ -691,7 +708,7 @@ which the name can't be trusted. It reads only the header, so the
 standard-input form works on a pipe whose writer is still running.</p>
 </div>
 <div class="section" id="options-1">
-<h2><a class="toc-backref" href="#toc-entry-16">Options</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-17">Options</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal"><span class="pre">-h</span></tt>, <tt class="docutils literal"><span class="pre">--help</span></tt></dt>
 <dd>Print the usage on standard output and exit 0.</dd>
@@ -701,7 +718,7 @@ itself prints <tt class="docutils literal"><span class="pre">tcslog-tools</span>
 </dl>
 </div>
 <div class="section" id="exit-status-1">
-<h2><a class="toc-backref" href="#toc-entry-17">Exit status</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-18">Exit status</a></h2>
 <dl class="docutils">
 <dt>0</dt>
 <dd>The header was printed.</dd>
@@ -713,7 +730,7 @@ header. A message on standard error says which.</dd>
 </dl>
 </div>
 <div class="section" id="examples-1">
-<h2><a class="toc-backref" href="#toc-entry-18">Examples</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-19">Examples</a></h2>
 <pre class="literal-block">
 tcslog-dumphdr /var/telemetry/tlm-18d9-eafc-543b-c443.seg
 tcslog-dumphdr &lt; /var/telemetry/tlm-18d9-eafc-543b-c443.seg
@@ -721,7 +738,7 @@ tcslog-dumphdr &lt; /var/telemetry/tlm-18d9-eafc-543b-c443.seg
 </div>
 </div>
 <div class="section" id="troubleshooting">
-<h1><a class="toc-backref" href="#toc-entry-19">Troubleshooting</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-20">Troubleshooting</a></h1>
 <p>Each entry starts with what you see.</p>
 <dl class="docutils">
 <dt><tt class="docutils literal">Unable to locate package <span class="pre">tcslog-tools_0.3.1-1_amd64.deb</span></tt></dt>
@@ -765,10 +782,10 @@ out and in again.</dd>
 </dl>
 </div>
 <div class="section" id="building-from-the-source">
-<h1><a class="toc-backref" href="#toc-entry-20">Building from the Source</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-21">Building from the Source</a></h1>
 <p>Build the tools yourself to work on them, or where no package serves.</p>
 <div class="section" id="requirements">
-<h2><a class="toc-backref" href="#toc-entry-21">Requirements</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-22">Requirements</a></h2>
 <ul class="simple">
 <li>A Rust toolchain with <tt class="docutils literal">clippy</tt> and <tt class="docutils literal">rustfmt</tt>: the newest stable,
 which <tt class="docutils literal"><span class="pre">rust-toolchain.toml</span></tt> asks rustup for and <tt class="docutils literal">make check</tt> holds
@@ -791,7 +808,7 @@ all but the checkout; this repository has no script of its own. The
 needed.</p>
 </div>
 <div class="section" id="building-and-testing">
-<h2><a class="toc-backref" href="#toc-entry-22">Building and testing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-23">Building and testing</a></h2>
 <pre class="literal-block">
 git clone https://github.com/vomlehn/tcs-helpers.git
 git clone https://github.com/vomlehn/tcslog-tools.git
@@ -806,7 +823,7 @@ make release      # test, then build optimised into target/release
 target; plain <tt class="docutils literal">make</tt> prints it.</p>
 </div>
 <div class="section" id="installing-what-you-built">
-<h2><a class="toc-backref" href="#toc-entry-23">Installing what you built</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-24">Installing what you built</a></h2>
 <p><tt class="docutils literal">make install</tt> builds both packages, as you, and then installs the one
 this system takes with its own installer: the .deb with <tt class="docutils literal"><span class="pre">apt-get</span></tt> on
 Debian and Ubuntu, the RPM with <tt class="docutils literal">dnf</tt>, or <tt class="docutils literal">yum</tt> where there is no
@@ -853,7 +870,7 @@ quarter off each; <tt class="docutils literal">STRIP=0</tt> keeps them as cargo 
 debugger.</p>
 </div>
 <div class="section" id="packages">
-<h2><a class="toc-backref" href="#toc-entry-24">Packages</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-25">Packages</a></h2>
 <p><tt class="docutils literal">make deb</tt> and <tt class="docutils literal">make rpm</tt> build one each in <tt class="docutils literal">build/packages</tt>,
 <tt class="docutils literal"><span class="pre">tcslog-tools_&lt;version&gt;-1_&lt;arch&gt;.deb</span></tt> and
 <tt class="docutils literal"><span class="pre">tcslog-tools-&lt;version&gt;-1.&lt;arch&gt;.rpm</span></tt>, and <tt class="docutils literal">make packages</tt> builds
@@ -884,7 +901,7 @@ carries, and for rpmlint in <tt class="docutils literal">packaging/rpm/rpmlint.t
 shipped.</p>
 </div>
 <div class="section" id="releasing">
-<h2><a class="toc-backref" href="#toc-entry-25">Releasing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-26">Releasing</a></h2>
 <p><tt class="docutils literal">make <span class="pre">publish-release</span></tt> builds the packages and publishes them as a
 GitHub release, with <tt class="docutils literal">gh</tt>; <tt class="docutils literal"><span class="pre">bin/make-releases</span></tt>, with <tt class="docutils literal">gh</tt> too,
 gives each tag already pushed its GitHub release and notes. <tt class="docutils literal">cargo
@@ -892,7 +909,7 @@ publish</tt> substitutes the registry version for the <tt class="docutils litera
 dependency, so a release doesn't depend on how checkouts are laid out.</p>
 </div>
 <div class="section" id="used-by-tcslog-s-tests">
-<h2><a class="toc-backref" href="#toc-entry-26">Used by tcslog's tests</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-27">Used by tcslog's tests</a></h2>
 <p>The <tt class="docutils literal">tcslog</tt> repository's error-recovery suite drives both tools, and
 its <tt class="docutils literal"><span class="pre">bin/tcslog-tool</span></tt> is what finds them: it expects
 <tt class="docutils literal"><span class="pre">../tcslog-tools</span></tt> beside that repository, and <tt class="docutils literal">TCSLOG_TOOLS</tt> points
@@ -904,7 +921,7 @@ cargo run --example sample -- /tmp/demo demo- .seg --verbose
 </div>
 </div>
 <div class="section" id="see-also">
-<h1><a class="toc-backref" href="#toc-entry-27">See Also</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-28">See Also</a></h1>
 <dl class="docutils">
 <dt><a class="reference external" href="https://vomlehn.github.io/tcslog/docs/manual.html">Tcslog manual</a></dt>
 <dd>Tcslog is flight software that stores telemetry on board a vehicle that

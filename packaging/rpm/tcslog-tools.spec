@@ -58,11 +58,14 @@ fi
 %dir /opt/tcs
 %dir /opt/tcs/bin
 %dir /opt/tcs/sbin
+%dir /opt/tcs/libexec
+%dir /opt/tcs/libexec/check
 %dir /opt/tcs/share
 %dir /opt/tcs/share/doc
 /opt/tcs/bin/tcslog-dump
 /opt/tcs/bin/tcslog-dumphdr
 /opt/tcs/sbin/tcslog-tools-links
+/opt/tcs/libexec/check/tcslog-tools
 %doc /opt/tcs/share/doc/tcslog-tools/
 %config(noreplace) /etc/profile.d/tcslog-tools.sh
 

@@ -101,6 +101,22 @@ leaves anything already in the way alone, says so, and exits 1 once it
 has linked the rest. Installing the package makes no links; removing it
 removes them, from ``/usr/local/bin`` and ``/opt/bin``.
 
+Checking the installation
+-------------------------
+The package installs a check of both tools, which anyone can run once
+it is installed, with no ``sudo``, network or display::
+
+   /opt/tcs/libexec/check/tcslog-tools
+
+It has ``tcslog-dump`` read a small log of three files that the check
+holds, and ``tcslog-dumphdr`` read a segment header and refuse a file
+that is not one, in a temporary directory it removes. Each check prints
+a line, ``ok: <program> <what>`` or ``FAIL: <program> <what>: <why>``
+followed by the program's last lines of output; a summary ends it. It
+exits 0 if every check passed, 1 if any failed, and 2 if a tool is
+missing. A failure usually means the package was damaged: install it
+again.
+
 Getting Started
 ===============
 This makes a small log and reads it with both tools. Making the log uses

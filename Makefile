@@ -77,10 +77,11 @@ endif
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
-TCS_HELPERS_REQUIRED := 0.15.0
+TCS_HELPERS_REQUIRED := 0.20.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
 SBINDIR := $(DESTDIR)$(PREFIX)/sbin
+CHECKDIR := $(DESTDIR)$(PREFIX)/libexec/check
 DOCDIR  := $(DESTDIR)$(PREFIX)/share/doc/tcslog-tools
 PROFILE := $(DESTDIR)/etc/profile.d/tcslog-tools.sh
 DOCS    := README.md LICENSE-APACHE LICENSE-MIT CHANGELOG.md \
@@ -139,6 +140,8 @@ install-files: docs tcs-helpers	## Build, strip (STRIP=0: don't), copy to PREFIX
 		$(TCS_HELPERS)/packaging/links.sh.in \
 		> $(SBINDIR)/tcslog-tools-links
 	chmod 755 $(SBINDIR)/tcslog-tools-links
+	$(MAKE_CHECK) tcslog-tools $(PREFIX) "$(BINS)" \
+		packaging/check/tcslog-tools.sh $(CHECKDIR)/tcslog-tools
 	if [ "$(STRIP)" = 1 ]; then \
 		strip --strip-unneeded $(addprefix $(BINDIR)/,$(BINS)); \
 	fi
@@ -160,7 +163,8 @@ install-files: docs tcs-helpers	## Build, strip (STRIP=0: don't), copy to PREFIX
 uninstall-files:		## Remove what install-files put under PREFIX
 	@echo "Removing tcslog-tools from $(DESTDIR)$(PREFIX)..."
 	-$(SBINDIR)/tcslog-tools-links --remove --dir $(LINKDIR)
-	$(RM) $(addprefix $(BINDIR)/,$(BINS)) $(SBINDIR)/tcslog-tools-links
+	$(RM) $(addprefix $(BINDIR)/,$(BINS)) $(SBINDIR)/tcslog-tools-links \
+		$(CHECKDIR)/tcslog-tools
 	$(RMDIR) $(DOCDIR)
 	if [ "$(HOOKS)" = 1 ]; then \
 		$(RM) $(PROFILE); \
@@ -219,6 +223,10 @@ lint-packages: tcs-helpers
 links: tcs-helpers
 .PHONY: unlinks
 unlinks: tcs-helpers
+.PHONY: check-stage
+check-stage: tcs-helpers
+.PHONY: check-installed
+check-installed: tcs-helpers
 endif
 
 .PHONY: check
