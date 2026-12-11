@@ -240,7 +240,7 @@
 <nav id="TOC" role="doc-toc">
 <h2 id="toc-title">Table of Contents</h2>
 <ul>
-<li><a href="#installing" id="toc-installing">Installing</a></li>
+<li><a href="#installation" id="toc-installation">Installation</a></li>
 <li><a href="#using-them" id="toc-using-them">Using them</a></li>
 <li><a href="#documentation"
 id="toc-documentation">Documentation</a></li>
@@ -273,7 +273,7 @@ and .rpm are on the <a
 href="https://github.com/vomlehn/tcslog-tools/releases">GitHub
 releases</a>.</p>
 </blockquote>
-<h1 id="installing">Installing</h1>
+<h1 id="installation">Installation</h1>
 <p>The manual’s <a
 href="https://vomlehn.github.io/tcslog-tools/docs/tcslog-tools.html#installing">Installing</a>
 gives each way step by step. In short, download the .deb or .rpm from
@@ -283,10 +283,14 @@ install it:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ./tcslog-tools_<span class="op">&lt;</span>version<span class="op">&gt;</span>-1_amd64.deb   <span class="co"># Debian, Ubuntu</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> dnf install ./tcslog-tools-<span class="op">&lt;</span>version<span class="op">&gt;</span>-1.x86_64.rpm  <span class="co"># Fedora, RHEL</span></span></code></pre></div>
 <p>then log in again; or, with Rust 1.75 or later,
-<code>cargo install --locked tcslog-tools</code>.</p>
+<code>cargo install --locked tcslog-tools</code>. The package installs a
+check of both tools, which takes a second and needs no
+<code>sudo</code>: it prints <code>ok:</code> or <code>FAIL:</code> for
+each check, and exits 0 if all passed:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/tcs/libexec/check/tcslog-tools</span></span></code></pre></div>
 <h1 id="using-them">Using them</h1>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tcslog-dump</span> <span class="op">&lt;</span>dir<span class="op">&gt;</span> <span class="op">&lt;</span>prefix<span class="op">&gt;</span> <span class="op">&lt;</span>suffix<span class="op">&gt;</span> <span class="pp">[--</span><span class="ss">verbose</span><span class="pp">]</span> <span class="pp">[--</span><span class="ss">text</span><span class="pp">]</span> [--rec-size <span class="op">&lt;</span>bytes<span class="op">&gt;</span>]</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tcslog-dumphdr</span> [<span class="op">&lt;</span>file<span class="op">&gt;</span>]</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tcslog-dump</span> <span class="op">&lt;</span>dir<span class="op">&gt;</span> <span class="op">&lt;</span>prefix<span class="op">&gt;</span> <span class="op">&lt;</span>suffix<span class="op">&gt;</span> <span class="pp">[--</span><span class="ss">verbose</span><span class="pp">]</span> <span class="pp">[--</span><span class="ss">text</span><span class="pp">]</span> [--rec-size <span class="op">&lt;</span>bytes<span class="op">&gt;</span>]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tcslog-dumphdr</span> [<span class="op">&lt;</span>file<span class="op">&gt;</span>]</span></code></pre></div>
 <ul>
 <li><code>-v</code>, <code>--verbose</code> — a block for each segment
 file, notices of losses and session boundaries, and totals.</li>
@@ -325,8 +329,8 @@ from the Source</a> in the manual says what building needs and how, and
 how to package. In short, with <a
 href="https://github.com/vomlehn/tcs-helpers">tcs-helpers</a> cloned
 beside this repository:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test     <span class="co"># build and test</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> check    <span class="co"># clippy, rustfmt and the name check</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test     <span class="co"># build and test</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> check    <span class="co"># clippy, rustfmt and the name check</span></span></code></pre></div>
 <p><code>make help</code> lists every target.</p>
 <h1 id="where-things-are">Where things are</h1>
 <p>tcslog-tools is an analysis tool: it works on what a mission

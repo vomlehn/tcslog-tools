@@ -17,7 +17,7 @@ built with tcslog 0.7, which reads stored formats 1.0 and 1.1.
 > and its .deb and .rpm are on the
 > [GitHub releases](https://github.com/vomlehn/tcslog-tools/releases).
 
-## Installing
+## Installation
 
 The manual's [Installing](https://vomlehn.github.io/tcslog-tools/docs/tcslog-tools.html#installing) gives each way step by step. In
 short, download the .deb or .rpm from the latest
@@ -29,7 +29,13 @@ sudo dnf install ./tcslog-tools-<version>-1.x86_64.rpm  # Fedora, RHEL
 ```
 
 then log in again; or, with Rust 1.75 or later,
-`cargo install --locked tcslog-tools`.
+`cargo install --locked tcslog-tools`. The package installs a check of
+both tools, which takes a second and needs no `sudo`: it prints `ok:`
+or `FAIL:` for each check, and exits 0 if all passed:
+
+```sh
+/opt/tcs/libexec/check/tcslog-tools
+```
 
 ## Using them
 
