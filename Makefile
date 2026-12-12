@@ -77,6 +77,9 @@ endif
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
+# The head pandoc includes in each page it makes, which tcs-helpers
+# shares among the projects: table cells top-aligned.
+PANDOC_HEAD = $(TCS_HELPERS)/pages/pandoc-head.html
 TCS_HELPERS_REQUIRED := 0.20.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
@@ -183,6 +186,7 @@ docs:				## Build the HTML manual from docs/*.rst
 # top, which GitHub Pages serves from this directory.
 index.html: README.md
 	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--include-in-header=$(PANDOC_HEAD) \
 		--metadata toc-title="Table of Contents" \
 		--metadata pagetitle=tcslog-tools README.md -o index.html
 
